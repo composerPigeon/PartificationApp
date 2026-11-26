@@ -1,5 +1,7 @@
-import {useEffect, useEffectEvent, useRef, useState} from 'react';
-import type {ExportContext, Project} from '../../../../domain';
+/* eslint-disable react-hooks/immutability -- Export contexts are mutable domain models; view accessors delegate to React state setters. */
+import {useEffect, useEffectEvent, useMemo, useRef, useState} from 'react';
+import {ExportContext} from '../../../../domain';
+import type {Project} from '../../../../domain';
 import {exportPdfService, projectManager} from '../../../../services';
 import type {ProjectState, ProjectSaveState} from '../..';
 import type {ViewState} from '../../../states';
@@ -15,19 +17,17 @@ export function useInitExportPreview({project}: ProjectState, save: ProjectSaveS
     const current = result.project === project && result.selectedIds === selectedIds && result.settingsRevision === settingsRevision;
     const instruments = project.instruments.filter(instrument => selectedIds.has(instrument.id));
     const contextId = instruments.map(instrument => instrument.id).sort().join('_');
-    const exportContext = project.exports.find(context => context.id === contextId);
+    const instrumentKey = JSON.stringify(instruments.map(instrument => instrument.id).sort());
+    const draftContext = useMemo(() => new ExportContext(JSON.parse(instrumentKey) as string[]), [instrumentKey]);
+    const exportContext = project.exports.find(context => context.id === contextId) ?? (instruments.length ? draftContext : undefined);
 
-    // eslint-disable-next-line react-hooks/immutability -- View accessors delegate to React state setters.
     const generate = useEffectEvent(async (signal: AbortSignal) => {
-        // eslint-disable-next-line react-hooks/immutability -- View accessors delegate to React state setters.
-        view.error = null;
+            view.error = null;
         setResult({project, selectedIds, settingsRevision, pdf: null, generating: selectedIds.size > 0});
         if (!selectedIds.size) return;
         try {
             const instruments = project.instruments.filter(instrument => selectedIds.has(instrument.id));
-            const existing = project.exports.find(context => context.id === contextId);
-            const exportContext = project.getOrCreateExportContext(instruments);
-            if (!existing) dirtyContexts.current.add(exportContext);
+            if (!exportContext) return;
             const signature = JSON.stringify([
                 project.title, project.subtitle, project.author, project.authorDate,
                 exportContext.withinSystemSpacing, exportContext.betweenSystemSpacing,
@@ -43,7 +43,7 @@ export function useInitExportPreview({project}: ProjectState, save: ProjectSaveS
             }
             if (!await save.save()) throw new Error('Save the project successfully before exporting.');
             if (signal.aborted) return;
-            if (dirtyContexts.current.has(exportContext)) {
+            if (project.exports.includes(exportContext) && dirtyContexts.current.has(exportContext)) {
                 await projectManager.saveProject(project, []);
                 dirtyContexts.current.delete(exportContext);
             }
@@ -75,6 +75,20 @@ export function useInitExportPreview({project}: ProjectState, save: ProjectSaveS
     }, [project, selectedIds, settingsRevision]);
 
     return {
+        isPreview: !!exportContext && !project.exports.includes(exportContext),
+        async confirmPreview() {
+            if (!exportContext || project.exports.includes(exportContext)) return;
+            project.exports.push(exportContext);
+            try {
+                await projectManager.saveProject(project, []);
+                setSettingsRevision(revision => revision + 1);
+            } catch (error) {
+                const index = project.exports.indexOf(exportContext);
+                if (index >= 0) project.exports.splice(index, 1);
+                view.error = error instanceof Error ? error.message : 'Unable to create export.';
+                setSettingsRevision(revision => revision + 1);
+            }
+        },
         pdf: current ? result.pdf : null,
         generating: current ? result.generating : selectedIds.size > 0,
         exportContext,
@@ -85,7 +99,8 @@ export function useInitExportPreview({project}: ProjectState, save: ProjectSaveS
         maxSpacing: spacingLimit?.project === project && spacingLimit.contextId === contextId ? spacingLimit.maximum : null,
         setShortcutsVisible(visible: boolean) {
             if (!instruments.length) return;
-            const context = project.getOrCreateExportContext(instruments);
+            const context = exportContext;
+            if (!context) return;
             if (context.isShortcutsVisible === visible) return;
             context.isShortcutsVisible = visible;
             dirtyContexts.current.add(context);
@@ -93,7 +108,8 @@ export function useInitExportPreview({project}: ProjectState, save: ProjectSaveS
         },
         setSpacing(setting: 'withinSystemSpacing' | 'betweenSystemSpacing', value: number) {
             if (!instruments.length || !Number.isFinite(value) || value < 0) return;
-            const context = project.getOrCreateExportContext(instruments);
+            const context = exportContext;
+            if (!context) return;
             if (context[setting] === value) return;
             context[setting] = value;
             dirtyContexts.current.add(context);

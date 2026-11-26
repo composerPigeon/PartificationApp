@@ -38,7 +38,7 @@ export function ToolBar({onCopy}: {onCopy: () => void}) {
                         onSelect={() => { interactionMode.mode = 'edit-staff'; }} disabled={disabled}
                         icon={<ButtonIcon name="edit-staff" viewBox="0 0 24 24"/>}/>
             <ToolButton label="Preview mode" selected={interactionMode.mode === 'preview'}
-                        onSelect={() => { if (interactionMode.mode !== 'preview') onCopy(); }} disabled={interactionMode.mode !== 'preview' && (disabled || !domain.canCopyStavesLayout)}
+                        onSelect={() => {}}
                         icon={<ButtonIcon name="preview"/>}/>
             <Divider sx={{width: '70%', borderColor: 'primary.main', borderBottomWidth: 2, my: 0.5}}/>
             <ToolActionButton label="Copy from previous page" disabled={disabled || !domain.canCopyStavesLayout}

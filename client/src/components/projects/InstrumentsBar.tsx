@@ -1,7 +1,6 @@
 import {alpha, Box, Checkbox, FormControlLabel, IconButton, List, ListItem, Paper, Tooltip, Typography} from '@mui/material'
 import {useProject} from '../../hooks/project';
 import {useInstrumentSelection} from '../../hooks/project/export';
-import {InstrumentsToolBar} from './InstrumentsToolBar';
 import {InstrumentBadge} from './InstrumentBadge';
 import {InstrumentForm} from './InstrumentForm';
 import {ButtonIcon} from '../buttons/ButtonIcon';
@@ -18,7 +17,6 @@ export function InstrumentsBar() {
             width: 'min(280px, 24vw)', maxHeight: 'calc(100svh - 160px)',
             display: 'flex', flexDirection: 'column', gap: 1.5, zIndex: 10,
         }}>
-        {instruments.length > 0 && <InstrumentsToolBar/>}
         <Paper component="aside" aria-label="Project instruments" elevation={5}
                sx={theme => ({
                    width: '100%', minWidth: 0, minHeight: 0,

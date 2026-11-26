@@ -10,12 +10,12 @@ import {projectManager} from '../../../../services';
 
 export function useInitExport(): ExportState {
     const [deletingExport, setDeletingExport] = useState(false);
-    const interactionMode = useInitExportInteractionMode();
     const viewState = useInitViewState();
     const projectState = useProject();
     const saveState = useInitProjectSave(viewState, projectState);
     const instrumentSelection = useInitInstrumentSelection();
     const preview = useInitExportPreview(projectState, saveState, viewState, instrumentSelection.selectedIds);
+    const interactionMode = useInitExportInteractionMode(preview.isPreview, preview.confirmPreview, () => instrumentSelection.select([]));
     const browserPreview = useInitBrowserPreview(preview.pdf);
     async function deleteExport(exportId: string): Promise<void> {
         if (deletingExport) return;

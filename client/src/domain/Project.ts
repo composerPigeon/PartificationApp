@@ -102,9 +102,6 @@ export class Project implements ProjectScoreDetails {
     }
 
     public resolveInstruments(context: ExportContext): Instrument[] {
-        if (!this.exports.find(ex => ex.id === context.id))
-            return [];
-
         const instrumentIds = new Set(context.instrumentIds);
         return this._instruments.filter(instrument => instrumentIds.has(instrument.id));
     }

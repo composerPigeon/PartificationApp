@@ -50,7 +50,7 @@ export function ExportToolPopup() {
     const [checkedExports, setCheckedExports] = useState<ReadonlySet<string>>(() => new Set());
     const {downloading, download} = useExportDownloads();
     const hasCheckedExports = project.exports.some(context => checkedExports.has(context.id));
-    if (mode === 'select') return null;
+    if (mode === 'select' || mode === 'preview') return null;
 
     return (
         <Paper component="aside" aria-labelledby="export-tool-popup-title" elevation={5}

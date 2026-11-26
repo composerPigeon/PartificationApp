@@ -34,10 +34,12 @@ export function ExportToolBar() {
                                 onSelect={() => {interactionMode.mode = 'exports';}}
                                 icon={<ButtonIcon name="export"/>}/>
                 </Box>
+                <ToolButton label="Preview mode" selected={interactionMode.isSelected('preview')}
+                            onSelect={() => {}} icon={<ButtonIcon name="preview"/>}/>
                 <Divider sx={{width: '70%', borderColor: 'primary.main', borderBottomWidth: 2, my: 0.5}}/>
                 <ToolActionButton label={generating ? 'Generating preview…' : 'Browser preview'}
                                   disabled={!available || generating} onClick={open}
-                                  icon={<ButtonIcon name="preview"/>}/>
+                                  icon={<ButtonIcon name="open-in-new"/>}/>
             </Paper>
         </Box>
     )
