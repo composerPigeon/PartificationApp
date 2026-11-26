@@ -1,3 +1,5 @@
+import {ScorePage} from '../../../../../domain';
+import type {ScorePageDomainState} from '../states/ScorePageDomainState';
 import {useRef, useState} from 'react';
 import type {KonvaEventObject, Node} from 'konva/lib/Node';
 import type {InteractionMode, InteractionModeState, InteractionModeTarget} from '../states/InteractionModeState.ts';
@@ -5,8 +7,9 @@ import type {PermissionsState} from '../../states/PermissionsState';
 import type {StaffSelectionState} from '../states/StaffSelectionState.ts';
 
 // Owns tool selection and automatic mode/cursor changes for score interactions.
-export function useInitInteractionMode(selection: StaffSelectionState, permissions: PermissionsState): InteractionModeState {
+export function useInitInteractionMode(selection: StaffSelectionState, permissions: PermissionsState, domain: ScorePageDomainState, page: ScorePage, previous: ScorePage | undefined): InteractionModeState {
     const [mode, setMode] = useState<InteractionMode>('select');
+    const [preview, setPreview] = useState<ScorePage | null>(null);
     const dragTargetRef = useRef<Node | null>(null);
     const [hoverCursor, setHoverCursor] = useState<{mode: InteractionMode, value: string}>({mode: 'select', value: 'default'});
 
@@ -18,7 +21,7 @@ export function useInitInteractionMode(selection: StaffSelectionState, permissio
     function updateForTarget(target: InteractionModeTarget | null, dragging = false): InteractionMode {
         // Hover updates must preserve selection, including clicks in the same React batch.
         const next = modeFor(target, dragging);
-        if (!permissions.canManipulateStaff) return mode;
+        if (preview || !permissions.canManipulateStaff) return mode;
         setMode(next);
         return next;
     }
@@ -37,19 +40,37 @@ export function useInitInteractionMode(selection: StaffSelectionState, permissio
     }
 
     return {
+        get preview() { return preview; },
+        previewCopy() {
+            if (!permissions.canChangeTool || !domain.canCopyStavesLayout || !previous) return;
+            const draft = new ScorePage(page.projectId, page.number, page.width, page.height, page.blob);
+            if (!previous.copyStavesLayoutTo(draft)) return;
+            selection.clear();
+            setPreview(draft);
+            setMode('preview');
+        },
+        confirmPreview() {
+            if (!preview || !domain.copyStavesLayoutFromPreviousPage()) return;
+            setPreview(null);
+            setMode('select');
+        },
+        cancelPreview() {
+            setPreview(null);
+            setMode('select');
+        },
         get mode() { return mode; },
         set mode(next: InteractionMode) {
-            if (!permissions.canChangeTool) return;
+            if (preview || next === 'preview' || !permissions.canChangeTool) return;
             selection.clear();
             setMode(next);
         },
         get cursor() {
-            if (!permissions.canFinishCreation) return 'default';
+            if (preview || !permissions.canFinishCreation) return 'default';
             if (mode === 'add-staff') return 'crosshair';
             return hoverCursor.mode === mode ? hoverCursor.value : 'default';
         },
         onClick(event: KonvaEventObject<MouseEvent>) {
-            if (event.evt.button !== 0 || !permissions.canChangeTool || selection.hasSelection) return;
+            if (preview || event.evt.button !== 0 || !permissions.canChangeTool || selection.hasSelection) return;
             updateForTarget(event.target);
         },
         onMouseMove(event: KonvaEventObject<MouseEvent>) {

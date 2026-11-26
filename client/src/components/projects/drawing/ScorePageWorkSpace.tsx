@@ -12,12 +12,14 @@ import {VerticalDividerLine} from './VerticalDividerLine.tsx'
 import {InstrumentForm} from '../InstrumentForm.tsx'
 import {InstrumentTag} from './InstrumentTag.tsx'
 import {ToolBar} from '../ToolBar'
+import {PreviewBar} from '../PreviewBar'
 
 export function ScorePageWorkSpace() {
     const {currentPage: page} = useWorkspacePage()
     const projectState = useProject()
     const domain = useScorePageDomain()
     const interactionMode = useInteractionMode()
+    const {preview} = interactionMode
     const selection = useStaffSelection()
     const {project} = projectState
     const theme = useTheme()
@@ -57,7 +59,9 @@ export function ScorePageWorkSpace() {
 
     return (
         <>
-            <ToolBar/>
+            <ToolBar onCopy={interactionMode.previewCopy}/>
+            {preview && <PreviewBar label="Preview: staves from previous page" onCancel={interactionMode.cancelPreview}
+                onConfirm={interactionMode.confirmPreview}/ >}
             <Box sx={{width: '100%', maxWidth: 1104, display: 'grid', gridTemplateColumns: 'clamp(64px, 12vw, 144px) minmax(0, 800px) clamp(64px, 12vw, 144px)', gap: 1}}>
                 <Box data-editing-mode={interactionMode.mode} sx={{
                     minWidth: 0,
@@ -65,7 +69,7 @@ export function ScorePageWorkSpace() {
                     cursor: interactionMode.cursor,
                     '& .konvajs-content, & canvas': {cursor: 'inherit'},
                 }}>
-                    <Stage ref={stageRef} width={page.width * scale} height={page.height * scale}
+                    <Stage listening={!preview} ref={stageRef} width={page.width * scale} height={page.height * scale}
                    scaleX={scale} scaleY={scale} role="region"
                    onClick={event => {
                        interactionMode.onClick(event)
@@ -105,6 +109,11 @@ export function ScorePageWorkSpace() {
 
                                          minX={page.leftDivider.x + 1} maxX={page.width}/>
                 </Layer>
+                    {preview && <Layer listening={false}>
+                        {[...preview.staves].map(staff => <Line key={staff.id}
+                            points={[staff.x, staff.y, staff.x + staff.width, staff.y, staff.x + staff.width, staff.y + staff.height, staff.x, staff.y + staff.height]}
+                            closed stroke={theme.palette.secondary.main} strokeWidth={2}/>)}
+                    </Layer>}
                     </Stage>
                 </Box>
                 <Box component="aside" aria-label="Staff instruments" sx={{position: 'relative'}}>

@@ -11,7 +11,7 @@ export interface ScorePageDomainState {
     get rightDivider(): VerticalDivider;
     get canCopyStavesLayout(): boolean;
 
-    copyStavesLayoutToNextPage(): boolean;
+    copyStavesLayoutFromPreviousPage(): boolean;
 
     getStaff(id: number): Staff | undefined;
     canPlaceStaff(centerY: number, height: number, excludedStaffId?: number): boolean;
