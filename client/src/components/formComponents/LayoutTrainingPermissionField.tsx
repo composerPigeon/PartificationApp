@@ -3,13 +3,14 @@ import {alpha, Box, Checkbox, FormControlLabel, IconButton, Stack, Tooltip, Typo
 interface LayoutTrainingPermissionFieldProps {
     state: { allowLayoutModelTraining: boolean };
     disabled?: boolean;
+    color?: 'primary' | 'secondary';
 }
 
-export default function LayoutTrainingPermissionField({state, disabled}: LayoutTrainingPermissionFieldProps) {
+export default function LayoutTrainingPermissionField({state, disabled, color = 'primary'}: LayoutTrainingPermissionFieldProps) {
     return (
         <Stack direction="row" sx={{alignItems: 'center', justifyContent: 'space-between', width: '100%'}}>
             <FormControlLabel
-                control={<Checkbox checked={state.allowLayoutModelTraining}
+                control={<Checkbox color={color} checked={state.allowLayoutModelTraining}
                                    onChange={(_, checked) => { state.allowLayoutModelTraining = checked; }}/>}
                 disabled={disabled}
                 label="Allow model training"
@@ -32,21 +33,21 @@ export default function LayoutTrainingPermissionField({state, disabled}: LayoutT
                     </Box>
                 }
             >
-                <IconButton type="button" size="small" color="primary"
+                <IconButton type="button" size="small" color={color}
                             aria-label="About permission for layout model training"
                             sx={theme => ({
                                 width: 28, height: 28, flexShrink: 0,
                                 fontSize: '0.875rem', fontWeight: 700,
                                 border: '1px solid',
-                                borderColor: alpha(theme.palette.primary.main, 0.25),
-                                bgcolor: alpha(theme.palette.primary.main, 0.08),
+                                borderColor: alpha(theme.palette[color].main, 0.25),
+                                bgcolor: alpha(theme.palette[color].main, 0.08),
                                 transition: theme.transitions.create(['background-color', 'border-color']),
                                 '&:hover': {
-                                    bgcolor: alpha(theme.palette.primary.main, 0.16),
-                                    borderColor: 'primary.main',
+                                    bgcolor: alpha(theme.palette[color].main, 0.16),
+                                    borderColor: `${color}.main`,
                                 },
                                 '&.Mui-focusVisible': {
-                                    outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2,
+                                    outline: '2px solid', outlineColor: `${color}.main`, outlineOffset: 2,
                                 },
                             })}>
                     ?

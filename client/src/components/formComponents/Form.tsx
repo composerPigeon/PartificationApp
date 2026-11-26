@@ -9,9 +9,10 @@ interface FormProps {
     submitButtonText: string;
     state: FormState;
     children: ReactNode;
+    color?: 'primary' | 'secondary';
 }
 
-function Form({submitButtonText, state, children}: FormProps) {
+function Form({submitButtonText, state, children, color = 'primary'}: FormProps) {
     const {isSubmitting} = useSubmitting();
     const {error} = useView();
     return (
@@ -21,7 +22,7 @@ function Form({submitButtonText, state, children}: FormProps) {
                 {children}
             </Box>
             <Box sx={{mt: 3}}>
-                <SubmitButton disabled={isSubmitting || state.isIncomplete}>
+                <SubmitButton color={color} disabled={isSubmitting || state.isIncomplete}>
                     {submitButtonText}
                 </SubmitButton>
             </Box>

@@ -1,3 +1,4 @@
+import ProjectSettingsPage from './pages/projects/ProjectSettingsPage';
 import {Outlet, createRootRoute, createRoute, createRouter} from '@tanstack/react-router'
 import HomePage from './pages/HomePage'
 import LogInPage from './pages/auth/LogInPage.tsx'
@@ -74,8 +75,14 @@ const exportRoute = createRoute({
     component: ProjectExportPage,
 })
 
+const projectSettingsRoute = createRoute({
+    getParentRoute: () => projectRoute,
+    path: 'settings',
+    component: ProjectSettingsPage,
+});
+
 const routeTree = rootRoute.addChildren([homeRoute, loginRoute, signUpRoute, mapDirectoryRoute, profileRoute, projectsRoute, createProjectRoute,
-    projectRoute.addChildren([detailProjectRoute, exportRoute])])
+    projectRoute.addChildren([detailProjectRoute, exportRoute, projectSettingsRoute])])
 
 export const router = createRouter({routeTree})
 

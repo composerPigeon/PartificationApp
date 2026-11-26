@@ -12,6 +12,11 @@ import {SubdivisionsMapper} from './SubdivisionsMapper.ts';
 import {StaffImageService, type IStaffImageService} from '../images/StaffImageService.ts';
 import {StoredScorePage} from "./StoredScorePage.ts";
 
+export interface ProjectInfoUpdate extends ProjectScoreDetails {
+    projectName: string;
+    allowLayoutModelTraining: boolean;
+}
+
 export interface StaffImage {
     blob: Blob;
     instrument: Instrument;
@@ -29,6 +34,8 @@ export interface IProjectManager {
     loadProject(projectName: string): Promise<Project>;
     deleteProject(projectId: string): Promise<void>;
     saveProject(project: Project, pages: ScorePage[]): Promise<void>;
+
+    updateProjectInfo(project: Project, info: ProjectInfoUpdate): Promise<void>;
 
     loadPages(project: Project): Promise<ScorePage[]>;
     loadStaffImages(project: Project, instruments: readonly Instrument[]): AsyncIterable<StaffImage>;
@@ -142,6 +149,33 @@ export class ProjectManager implements IProjectManager {
         for (const page of pages) {
             if (!page.isChanged) continue;
             await this.savePage(page);
+        }
+    }
+
+    async updateProjectInfo(project: Project, info: ProjectInfoUpdate): Promise<void> {
+        const projectName = info.projectName.trim();
+        const title = info.title.trim();
+        if (!projectName) throw new Error('Enter a project name.');
+        if (!title) throw new Error('Enter a score title.');
+        const projects = await this.loadProjects();
+        if (projects.some(candidate => candidate.id !== project.id && candidate.projectName === projectName)) {
+            throw new Error('A project with this name already exists.');
+        }
+        const previous: ProjectInfoUpdate = {
+            projectName: project.projectName, title: project.title, subtitle: project.subtitle,
+            author: project.author, authorDate: project.authorDate, genre: project.genre,
+            allowLayoutModelTraining: project.allowLayoutModelTraining,
+        };
+        Object.assign(project, {
+            projectName, title, subtitle: info.subtitle, author: info.author,
+            authorDate: info.authorDate, genre: info.genre,
+            allowLayoutModelTraining: info.allowLayoutModelTraining,
+        });
+        try {
+            await this.storage.saveProject(project);
+        } catch (error) {
+            Object.assign(project, previous);
+            throw error;
         }
     }
 

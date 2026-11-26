@@ -5,3 +5,4 @@ export {useInitProject} from './init/useInitProject.ts';
 export type {CreateProjectState, ProjectSaveState, ProjectState} from './states';
 export {useProjects} from './useProjects';
 export {useProjectLoading} from './useProjectLoading';
+export {useProjectSettings} from './useProjectSettings';

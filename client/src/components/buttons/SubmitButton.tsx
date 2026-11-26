@@ -6,12 +6,13 @@ export interface SubmitButtonProps {
     busy?: boolean
     busyLabel?: string
     disabled?: boolean
+    color?: 'primary' | 'secondary'
 }
 
 /** Standard full-width form action. The form owns validation and submission. */
-export function SubmitButton({children, busy = false, busyLabel = 'Submitting…', disabled}: SubmitButtonProps) {
+export function SubmitButton({children, busy = false, busyLabel = 'Submitting…', disabled, color = 'primary'}: SubmitButtonProps) {
     return (
-        <Button type="submit" variant="contained" fullWidth size="large"
+        <Button color={color} type="submit" variant="contained" fullWidth size="large"
                 disabled={disabled || busy} aria-busy={busy}>
             {busy ? busyLabel : children}
         </Button>

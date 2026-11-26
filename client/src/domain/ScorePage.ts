@@ -71,10 +71,18 @@ export class ScorePage {
         this.markChanged();
     }
 
-    /** Copies independent geometry to the next empty page, scaled to its dimensions. */
-    copyStavesLayoutTo(nextPage: ScorePage): boolean {
+    removeAllStaves(): void {
+        for (const staff of this.staves) staff.order = 0;
+        this.staves = new StaffCollection();
+        this.grandStaves.clear();
+        this.systems.clear();
+        this.markChanged();
+    }
+
+    /** Copies independent geometry to the next page, optionally replacing its layout. */
+    copyStavesLayoutTo(nextPage: ScorePage, replace = false): boolean {
         if (nextPage === this || nextPage.projectId !== this.projectId || nextPage.number !== this.number + 1
-            || !this.staves.size || nextPage.staves.size) return false;
+            || !this.staves.size || (!replace && nextPage.staves.size)) return false;
         if (![this.width, this.height, nextPage.width, nextPage.height]
             .every(value => Number.isFinite(value) && value > 0)) return false;
 
@@ -103,6 +111,8 @@ export class ScorePage {
             systems.set(id, new StaffSystem(system.id, members));
         }
 
+        // Validate and prepare the complete copy before removing the current content.
+        if (replace) nextPage.removeAllStaves();
         nextPage.staves = staves;
         nextPage.grandStaves = grandStaves;
         nextPage.systems = systems;

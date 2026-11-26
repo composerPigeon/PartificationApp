@@ -1,13 +1,20 @@
 import {Box, Tooltip} from '@mui/material';
-import {Link, useParams} from '@tanstack/react-router';
+import {Link, useNavigate, useParams} from '@tanstack/react-router';
 import type {MouseEvent} from 'react';
 import {ButtonIcon} from '../buttons/ButtonIcon';
+import {useWorkspaceSave} from '../../hooks/project/workspace/useWorkspaceSave';
 import {useGoToExport} from '../../hooks/project/workspace/useGoToExport';
 import {useGoToWorkspace} from '../../hooks/project/export';
 
 export function WorkspaceSectionNavigation() {
     const onExport = useGoToExport();
-    return <ProjectSectionNavigation onExport={onExport}/>;
+    const save = useWorkspaceSave();
+    const navigate = useNavigate();
+    const params = useParams({from: '/$userId/$projectName'});
+    const onSettings = async () => {
+        if (await save.save()) await navigate({to: '/$userId/$projectName/settings', params});
+    };
+    return <ProjectSectionNavigation onExport={onExport} onSettings={onSettings}/>;
 }
 
 export function ExportSectionNavigation() {
@@ -21,10 +28,11 @@ function follow(action: (() => Promise<void>) | undefined, event: MouseEvent<HTM
     void action();
 }
 
-function ProjectSectionNavigation({onWorkspace, onExport}: {
+export function ProjectSectionNavigation({onWorkspace, onExport, onSettings}: {
     onWorkspace?(): Promise<void>;
     onExport?(): Promise<void>;
-}) {
+    onSettings?(): Promise<void>;
+} = {}) {
     const {userId, projectName} = useParams({from: '/$userId/$projectName'});
     const params = {userId, projectName};
     const linkSx = {
@@ -53,6 +61,13 @@ function ProjectSectionNavigation({onWorkspace, onExport}: {
                         activeOptions={{exact: true}} aria-label="Export"
                         onClick={event => follow(onExport, event)}>
                 <ButtonIcon name="export-score"/>
+            </Link>
+        </Tooltip>
+        <Tooltip title="Project settings">
+            <Link to="/$userId/$projectName/settings" params={params}
+                  activeOptions={{exact: true}} aria-label="Project settings"
+                  onClick={event => follow(onSettings, event)}>
+                <ButtonIcon name="settings"/>
             </Link>
         </Tooltip>
     </Box>;

@@ -7,13 +7,13 @@ import type {ScorePageDomainState, StaffResizeBounds} from '../states/ScorePageD
 // Owns committed page edits and requests saving after each change.
 export function useInitScorePageDomain(viewState: ViewState, projectState: ProjectState, paging: WorkspacePagingState, saveState: ProjectSaveState, page: ScorePage): ScorePageDomainState {
 
-    function nextPage() {
+    function previousPage() {
         return projectState.pages[paging.pageIndex - 1];
     }
 
     function canCopyStavesLayout() {
-        const next = nextPage();
-        return !!next && page.staves.size === 0 && next.staves.size > 0
+        const next = previousPage();
+        return page.number > 1 && !!next && next.staves.size > 0
             && next.projectId === page.projectId && next.number === page.number - 1
             && [page.width, page.height, next.width, next.height].every(value => Number.isFinite(value) && value > 0);
     }
@@ -42,8 +42,8 @@ export function useInitScorePageDomain(viewState: ViewState, projectState: Proje
     return {
         get canCopyStavesLayout() { return canCopyStavesLayout(); },
         copyStavesLayoutFromPreviousPage() {
-            const next = nextPage();
-            if (!next || !canCopyStavesLayout() || !next.copyStavesLayoutTo(page)) return false;
+            const next = previousPage();
+            if (!next || !canCopyStavesLayout() || !next.copyStavesLayoutTo(page, true)) return false;
             changed();
             return true;
         },
