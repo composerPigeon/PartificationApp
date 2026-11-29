@@ -1,19 +1,20 @@
 import {styled, Tooltip} from '@mui/material';
 import {createLink} from '@tanstack/react-router';
 import type {LinkProps} from '@tanstack/react-router';
-import type {MouseEventHandler, ReactNode} from 'react';
+import type {MouseEventHandler} from 'react';
+import {ButtonIcon, type ButtonIconProps} from './ButtonIcon';
 
 export interface NavButtonProps {
     to: LinkProps['to'];
     params?: LinkProps['params'];
     label: string;
-    children: ReactNode;
+    icon: ButtonIconProps['name'];
     onClick?: MouseEventHandler<HTMLAnchorElement>;
 }
 
 const NavLink = createLink(styled('a')({}));
 
-export function NavButton({label, color, children, ...linkProps}: NavButtonProps & {
+export function NavButton({label, color, icon, ...linkProps}: NavButtonProps & {
     color: 'primary' | 'secondary';
 }) {
     return (
@@ -31,7 +32,7 @@ export function NavButton({label, color, children, ...linkProps}: NavButtonProps
                     '&:hover': {bgcolor: `${color}.dark`},
                 },
             }}>
-                {children}
+                <ButtonIcon name={icon} aria-hidden="true"/>
             </NavLink>
         </Tooltip>
     );

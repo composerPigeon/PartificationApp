@@ -22,7 +22,7 @@ function HomePage() {
                         letterSpacing: '-0.055em',
                         lineHeight: 1.1,
                     }}>
-                        PartificationApp
+                        partification.app
                     </Typography>
                     <TitleDivider color="secondary"/>
                     <Box component="section" aria-labelledby="home-welcome">
@@ -45,7 +45,7 @@ function HomePage() {
                         fontSize: {xs: '1rem', sm: '1.125rem'},
                         lineHeight: 1.8,
                     }}>
-                        PartificationApp will help you split music scores into individual voices and export
+                        partification.app will help you split music scores into individual voices and export
                         different combinations of them, creating the parts you need for practice and performance.
                     </Typography>
                 </Container>

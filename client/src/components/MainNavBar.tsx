@@ -1,8 +1,6 @@
-import {alpha, AppBar, Box, Toolbar, Typography} from '@mui/material';
-import {Link} from '@tanstack/react-router';
-import {AppIcon} from './AppIcon';
-import {ButtonIcon} from './buttons/ButtonIcon';
+import {Box, Typography} from '@mui/material';
 import {MainNavButton} from './buttons/MainNavButton';
+import {NavBar} from './NavBar';
 import ProfileMenu from './ProfileMenu';
 
 interface MainNavBarProps {
@@ -12,29 +10,22 @@ interface MainNavBarProps {
 
 export default function MainNavBar({title, hideProfile = false}: MainNavBarProps) {
     return (
-        <AppBar position="static" color="inherit" elevation={1} sx={theme => ({
-            bgcolor: 'background.paper',
-            backgroundImage: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.12)}, ${alpha(theme.palette.secondary.main, 0.08)})`,
-        })}>
-            <Toolbar sx={{display: 'grid', gridTemplateColumns: 'minmax(96px, 1fr) minmax(0, 2fr) minmax(96px, 1fr)', gap: {xs: 1, sm: 2}}}>
-                <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
-                    <Link to="/project" aria-label="Partification projects" style={{display: 'flex'}}>
-                        <AppIcon color="primary" sx={{width: 40, height: 40}}/>
-                    </Link>
-                    <MainNavButton to="/help" label="Help">
-                        <ButtonIcon name="help" aria-hidden="true"/>
-                    </MainNavButton>
-                </Box>
-                <Typography component="div" variant="h6" align="center" noWrap title={title} sx={{
-                    color: 'primary.main', fontWeight: 800, fontSize: {xs: '1.125rem', sm: '1.5rem'},
-                    minWidth: 0, py: 1, letterSpacing: '-0.025em', lineHeight: 1.2,
-                }}>
-                    {title}
-                </Typography>
-                <Box sx={{justifySelf: 'end'}}>
-                    {!hideProfile && <ProfileMenu readOnly/>}
-                </Box>
-            </Toolbar>
-        </AppBar>
+        <NavBar color="primary" label="Main navigation" sx={{
+            boxShadow: 1, gap: {xs: 1.5, sm: 2},
+            gridTemplateColumns: {
+                xs: '136px minmax(0, 1fr) auto',
+                sm: 'minmax(136px, 1fr) minmax(0, 2fr) minmax(136px, 1fr)',
+            },
+        }} buttons={<MainNavButton to="/help" label="Help" icon="help"/>}>
+            <Typography component="div" variant="h6" align="center" noWrap title={title} sx={{
+                color: 'primary.main', fontWeight: 800, fontSize: {xs: '1.125rem', sm: '1.5rem'},
+                minWidth: 0, py: 1, letterSpacing: '-0.025em', lineHeight: 1.2,
+            }}>
+                {title}
+            </Typography>
+            <Box sx={{justifySelf: 'end'}}>
+                {!hideProfile && <ProfileMenu readOnly/>}
+            </Box>
+        </NavBar>
     );
 }
