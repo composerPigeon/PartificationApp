@@ -1,7 +1,8 @@
-import {alpha, AppBar, Box, IconButton, Toolbar, Typography} from '@mui/material';
+import {alpha, AppBar, Box, Toolbar, Typography} from '@mui/material';
 import {Link} from '@tanstack/react-router';
 import {AppIcon} from './AppIcon';
 import {ButtonIcon} from './buttons/ButtonIcon';
+import {MainNavButton} from './buttons/MainNavButton';
 import ProfileMenu from './ProfileMenu';
 
 interface MainNavBarProps {
@@ -20,9 +21,9 @@ export default function MainNavBar({title, hideProfile = false}: MainNavBarProps
                     <Link to="/project" aria-label="Partification projects" style={{display: 'flex'}}>
                         <AppIcon color="primary" sx={{width: 40, height: 40}}/>
                     </Link>
-                    <IconButton aria-label="Settings" title="Settings" color="primary" size="large">
-                        <ButtonIcon name="settings" aria-hidden="true" fontSize="large"/>
-                    </IconButton>
+                    <MainNavButton to="/help" label="Help">
+                        <ButtonIcon name="help" aria-hidden="true"/>
+                    </MainNavButton>
                 </Box>
                 <Typography component="div" variant="h6" align="center" noWrap title={title} sx={{
                     color: 'primary.main', fontWeight: 800, fontSize: {xs: '1.125rem', sm: '1.5rem'},
