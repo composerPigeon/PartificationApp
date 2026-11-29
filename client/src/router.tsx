@@ -1,5 +1,5 @@
 import ProjectSettingsPage from './pages/projects/ProjectSettingsPage';
-import {Outlet, createRootRoute, createRoute, createRouter} from '@tanstack/react-router'
+import {Outlet, createRootRoute, createRoute, createRouter, redirect} from '@tanstack/react-router'
 import HomePage from './pages/HomePage'
 import LogInPage from './pages/auth/LogInPage.tsx'
 import SignUpPage from './pages/auth/SignUpPage'
@@ -10,6 +10,9 @@ import ProjectWorkspacePage from './pages/projects/ProjectWorkspacePage.tsx'
 import ProjectExportPage from './pages/projects/ProjectExportPage.tsx'
 import MapDirectoryPage from "./pages/settings/MapDirectoryPage.tsx";
 import {ProjectRouter} from './components/projects/ProjectRouter.tsx';
+function redirectToProjects() {
+    throw redirect({to: '/project', replace: true})
+}
 
 const rootRoute = createRootRoute({
     component: Outlet,
@@ -24,12 +27,14 @@ const homeRoute = createRoute({
 const loginRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/login',
+    beforeLoad: redirectToProjects,
     component: LogInPage,
 })
 
 const signUpRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/signup',
+    beforeLoad: redirectToProjects,
     component: SignUpPage,
 })
 
@@ -42,6 +47,7 @@ const mapDirectoryRoute = createRoute({
 const profileRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/profile',
+    beforeLoad: redirectToProjects,
     component: ProfilePage,
 })
 

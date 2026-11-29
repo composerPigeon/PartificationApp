@@ -1,5 +1,5 @@
 import {alpha, AppBar, Box, IconButton, Toolbar, Typography} from '@mui/material';
-import {Link, useMatches} from '@tanstack/react-router';
+import {Link} from '@tanstack/react-router';
 import {AppIcon} from './AppIcon';
 import {ButtonIcon} from './buttons/ButtonIcon';
 import ProfileMenu from './ProfileMenu';
@@ -10,8 +10,6 @@ interface MainNavBarProps {
 }
 
 export default function MainNavBar({title, hideProfile = false}: MainNavBarProps) {
-    const readOnlyProfile = useMatches({select: matches => matches.some(match => match.routeId === '/project/new')});
-
     return (
         <AppBar position="static" color="inherit" elevation={1} sx={theme => ({
             bgcolor: 'background.paper',
@@ -33,7 +31,7 @@ export default function MainNavBar({title, hideProfile = false}: MainNavBarProps
                     {title}
                 </Typography>
                 <Box sx={{justifySelf: 'end'}}>
-                    {!hideProfile && <ProfileMenu readOnly={readOnlyProfile}/>}
+                    {!hideProfile && <ProfileMenu readOnly/>}
                 </Box>
             </Toolbar>
         </AppBar>
