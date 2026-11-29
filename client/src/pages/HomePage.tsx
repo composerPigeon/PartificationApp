@@ -45,7 +45,7 @@ function HomePage() {
                         fontSize: {xs: '1rem', sm: '1.125rem'},
                         lineHeight: 1.8,
                     }}>
-                        partification.app will help you split music scores into individual voices and export
+                        Partification will help you split music scores into individual voices and export
                         different combinations of them, creating the parts you need for practice and performance.
                     </Typography>
                 </Container>
