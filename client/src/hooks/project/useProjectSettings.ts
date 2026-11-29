@@ -26,7 +26,7 @@ export function useProjectSettings() {
     }
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (!values.name.trim() || !values.title.trim()) return;
+        if (!values.name.trim()) return;
         await submitting.submit(async () => {
             const previousName = project.projectName;
             const {name, ...details} = values;
@@ -40,7 +40,7 @@ export function useProjectSettings() {
         model,
         saved,
         isSubmitting: submitting.isSubmitting,
-        isIncomplete: !values.name.trim() || !values.title.trim(),
+        isIncomplete: !values.name.trim(),
         handleSubmit,
     };
 }

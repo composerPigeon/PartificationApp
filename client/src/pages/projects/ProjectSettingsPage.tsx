@@ -17,7 +17,7 @@ function SettingsForm() {
         <Form color="secondary" submitButtonText={settings.isSubmitting ? 'Saving…' : 'Save settings'}
               state={settings}>
             <Stack spacing={3}>
-                <ProjectDetailsFields color="secondary" state={settings.model} disabled={settings.isSubmitting}/>
+                <ProjectDetailsFields color="secondary" state={settings.model} disabled={settings.isSubmitting} titleRequired={false}/>
                 {settings.saved && <Alert severity="success">Project settings saved.</Alert>}
             </Stack>
         </Form>

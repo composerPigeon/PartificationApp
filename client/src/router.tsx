@@ -7,6 +7,7 @@ import SignUpPage from './pages/auth/SignUpPage'
 import ProfilePage from './pages/settings/ProfilePage'
 import ProjectsPage from './pages/projects/ProjectsPage.tsx'
 import CreateProjectPage from './pages/projects/CreateProjectPage.tsx'
+import QuickCreateProjectPage from './pages/projects/QuickCreateProjectPage.tsx'
 import ProjectWorkspacePage from './pages/projects/ProjectWorkspacePage.tsx'
 import ProjectExportPage from './pages/projects/ProjectExportPage.tsx'
 import MapDirectoryPage from "./pages/settings/MapDirectoryPage.tsx";
@@ -66,8 +67,14 @@ const projectsRoute = createRoute({
 
 const createProjectRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: '/project/new',
+    path: '/project/create',
     component: CreateProjectPage,
+})
+
+const quickCreateProjectRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/project/quick-create',
+    component: QuickCreateProjectPage,
 })
 
 const projectRoute = createRoute({
@@ -95,7 +102,7 @@ const projectSettingsRoute = createRoute({
 });
 
 const routeTree = rootRoute.addChildren([homeRoute, helpRoute, loginRoute, signUpRoute, mapDirectoryRoute, profileRoute, projectsRoute, createProjectRoute,
-    projectRoute.addChildren([detailProjectRoute, exportRoute, projectSettingsRoute])])
+    quickCreateProjectRoute, projectRoute.addChildren([detailProjectRoute, exportRoute, projectSettingsRoute])])
 
 export const router = createRouter({routeTree})
 

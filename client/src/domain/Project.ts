@@ -54,6 +54,10 @@ export class Project implements ProjectScoreDetails {
         this._instruments = instruments;
     }
 
+    get exportTitle(): string {
+        return this.title?.trim() || this.projectName;
+    }
+
     public addInstrument(instrument: Instrument) {
         if (!this._instruments.find(existing => existing.id === instrument.id)) {
             this._instruments.push(instrument);

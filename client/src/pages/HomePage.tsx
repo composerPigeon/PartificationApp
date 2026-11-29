@@ -50,7 +50,7 @@ function HomePage() {
                     </Typography>
                 </Container>
             </Box>
-            <FloatButton to="/project" color="secondary">
+            <FloatButton to="/project/quick-create" color="secondary">
                 Start
             </FloatButton>
         </NavPage>

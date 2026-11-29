@@ -29,7 +29,7 @@ export function useInitExportPreview({project}: ProjectState, save: ProjectSaveS
             const instruments = project.instruments.filter(instrument => selectedIds.has(instrument.id));
             if (!exportContext) return;
             const signature = JSON.stringify([
-                project.title, project.subtitle, project.author, project.authorDate,
+                project.exportTitle, project.subtitle, project.author, project.authorDate,
                 exportContext.withinSystemSpacing, exportContext.betweenSystemSpacing,
                 exportContext.isShortcutsVisible,
                 instruments.map(instrument => [instrument.id, instrument.title, instrument.shortcut]),

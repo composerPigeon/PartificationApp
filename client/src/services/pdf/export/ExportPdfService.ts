@@ -96,7 +96,7 @@ export class ExportPdfService implements IExportPdfService {
 
     private async createDocument(project: Project): Promise<PdfRenderContext> {
         const document = await PDFDocument.create();
-        document.setTitle(project.title);
+        document.setTitle(project.exportTitle);
         document.setAuthor(project.author);
         document.setSubject(project.subtitle);
         const font = await document.embedFont(StandardFonts.TimesRomanBoldItalic);
@@ -111,7 +111,7 @@ export class ExportPdfService implements IExportPdfService {
     }
 
     private drawHeading(context: PdfRenderContext, project: Project, instruments: readonly Instrument[]): void {
-        this.drawHeadingText(context, project.title, context.font, TITLE_SIZE, TITLE_LINE_HEIGHT);
+        this.drawHeadingText(context, project.exportTitle, context.font, TITLE_SIZE, TITLE_LINE_HEIGHT);
         this.drawHeadingText(context, project.subtitle, context.labelFont, SUBTITLE_SIZE, SUBTITLE_LINE_HEIGHT);
         const columnWidth = (context.contentWidth - TITLE_SPACING) / 2;
         const instrumentLines = instruments.length === 1

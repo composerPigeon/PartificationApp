@@ -39,7 +39,7 @@ function ProjectsPage() {
                     )}
                 </Stack>
             </Container>
-            <FloatButton to="/project/new" icon aria-label="Create project">
+            <FloatButton to="/project/create" icon aria-label="Create project">
                 <ButtonIcon name="add" aria-hidden="true"/>
             </FloatButton>
         </NavPage>

@@ -30,6 +30,7 @@ export interface IProjectManager {
 
     createProject(name: string, pdf: File, onProgress: (count: number, total: number) => void,
                   score: ProjectScoreDetails, allowLayoutModelTraining?: boolean): Promise<Project>;
+    createDemoProject(onProgress: (count: number, total: number) => void): Promise<Project>;
     loadProjects(): Promise<Project[]>;
     loadProject(projectName: string): Promise<Project>;
     deleteProject(projectId: string): Promise<void>;
@@ -100,11 +101,16 @@ export class ProjectManager implements IProjectManager {
 
     async createProject(projectName: string, pdf: File, onProgress: (count: number, total: number) => void,
                         score: ProjectScoreDetails, allowLayoutModelTraining = false): Promise<Project> {
-        if (!score.title.trim()) throw new Error('Enter a score title.');
+        projectName = projectName.trim();
+        if (!projectName) throw new Error('Enter a project name.');
         const account = authService.currentAccount;
         if (!account?.userId.trim()) throw new Error('Select an account to create a project.');
         const userId = account.userId;
         const projectId = FileSystemEntryNames.getProjectId(userId, projectName);
+        const projects = await this.loadProjects();
+        if (projects.some(project => project.id === projectId || project.projectName === projectName)) {
+            throw new Error('A project with this name already exists.');
+        }
         await this.storage.createProjectDir(projectId);
 
         await this.storage.saveMusicorpus(projectId, MusicorpusMetadata.createNew(userId, projectName))
@@ -128,6 +134,23 @@ export class ProjectManager implements IProjectManager {
         project.allowLayoutModelTraining = allowLayoutModelTraining;
         await this.storage.saveProject(project);
         return project;
+    }
+
+    async createDemoProject(onProgress: (count: number, total: number) => void): Promise<Project> {
+        const title = 'Morning Duet';
+        const filename = 'morning-duet.pdf';
+        const response = await fetch(`${import.meta.env.BASE_URL}${filename}`);
+        if (!response.ok) throw new Error('Unable to load the demo score.');
+        const file = new File([await response.blob()], filename, {type: 'application/pdf'});
+        const projects = await this.loadProjects();
+        let name = title;
+        for (let copy = 2; projects.some(project => project.projectName.toLowerCase() === name.toLowerCase()
+            || project.id.endsWith('.' + name.toLowerCase())); copy++) {
+            name = `${title} (${copy})`;
+        }
+        return this.createProject(name, file, onProgress, {
+            title, subtitle: '', author: '', authorDate: '', genre: '',
+        }, false);
     }
 
     async loadProjects(): Promise<Project[]> {
@@ -156,7 +179,6 @@ export class ProjectManager implements IProjectManager {
         const projectName = info.projectName.trim();
         const title = info.title.trim();
         if (!projectName) throw new Error('Enter a project name.');
-        if (!title) throw new Error('Enter a score title.');
         const projects = await this.loadProjects();
         if (projects.some(candidate => candidate.id !== project.id && candidate.projectName === projectName)) {
             throw new Error('A project with this name already exists.');
