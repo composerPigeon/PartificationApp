@@ -1,8 +1,9 @@
-import {ButtonIcon} from '../buttons/ButtonIcon'
-import {Box, CircularProgress, IconButton, Paper, Typography} from '@mui/material';
+import {alpha, Box, CircularProgress, IconButton, Paper, Stack, Typography} from '@mui/material';
 import {Link} from '@tanstack/react-router';
 import type {Project} from '../../domain';
 import {useAuthState} from '../../hooks/auth';
+import {ButtonIcon} from '../buttons/ButtonIcon';
+import {PagesBadge} from './PagesBadge';
 
 interface ProjectCardProps {
     project: Project;
@@ -13,26 +14,53 @@ interface ProjectCardProps {
 export default function ProjectCard({project, deleting, onDelete}: ProjectCardProps) {
     const {currentAccount} = useAuthState();
     if (!currentAccount) return null;
+
+    const {projectName, pageCount} = project;
+    const scoreTitle = project.title?.trim();
+    const composer = project.author?.trim();
+
     return (
-        <Paper component="li" variant="outlined" sx={{display: 'flex', alignItems: 'center', pr: 2}}>
-            <Link to="/$userId/$projectName" params={{userId: currentAccount.userId, projectName: project.projectName}}
+        <Paper component="li" variant="outlined" sx={theme => ({
+            display: 'flex', alignItems: 'center', pr: 2,
+            bgcolor: alpha(theme.palette.primary.main, 0.03),
+            borderColor: alpha(theme.palette.primary.main, 0.25),
+        })}>
+            <Link to="/$userId/$projectName" params={{userId: currentAccount.userId, projectName}}
                   style={{flex: 1, minWidth: 0, color: 'inherit', textDecoration: 'none'}}>
-                <Box sx={{
-                    p: 3,
-                    color: 'inherit',
-                    textDecoration: 'none',
+                <Box sx={theme => ({
+                    px: {xs: 1.5, sm: 3}, py: 2,
+                    display: 'grid',
+                    gridTemplateColumns: 'minmax(0, 1fr) auto',
+                    alignItems: 'center',
+                    columnGap: {xs: 1, sm: 2},
                     borderRadius: 3,
-                    '&:hover': {bgcolor: 'action.hover'},
-                }}>
-                    <Typography variant="h6" sx={{color: 'secondary.main', overflowWrap: 'anywhere'}}>
-                        {project.projectName}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        {project.pageCount} {project.pageCount === 1 ? 'page' : 'pages'}
-                    </Typography>
+                    '&:hover': {bgcolor: alpha(theme.palette.primary.main, 0.05)},
+                })}>
+                    <Stack spacing={0.5}>
+                        <Typography variant="h6" noWrap title={projectName} sx={{color: 'primary.dark'}}>
+                            {projectName}
+                        </Typography>
+                        {(scoreTitle || composer) && (
+                            <Stack direction="row" sx={{gap: {xs: 1, sm: 2}}}>
+                                {scoreTitle && (
+                                    <Typography variant="body2" noWrap title={scoreTitle}
+                                                sx={{flex: 3, minWidth: 0, fontWeight: 600}}>
+                                        {scoreTitle}
+                                    </Typography>
+                                )}
+                                {composer && (
+                                    <Typography variant="body2" noWrap title={composer} color="text.secondary"
+                                                sx={{flex: 2, minWidth: 0}}>
+                                        {composer}
+                                    </Typography>
+                                )}
+                            </Stack>
+                        )}
+                    </Stack>
+                    <PagesBadge pageCount={pageCount}/>
                 </Box>
             </Link>
-            <IconButton color="secondary" aria-label={`Delete ${project.projectName}`} disabled={deleting}
+            <IconButton color="primary" aria-label={`Delete ${projectName}`} disabled={deleting}
                         onClick={() => onDelete(project)}>
                 {deleting ? <CircularProgress size={24} color="inherit"/> : (
                     <ButtonIcon name="delete" aria-hidden="true"/>
