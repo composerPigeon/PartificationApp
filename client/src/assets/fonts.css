@@ -1,0 +1,12 @@
+@font-face {
+    font-family: Tuffy;
+    src: url('./Tuffy.ttf') format('truetype');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Tuffy;
+    src: url('./Tuffy-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-display: swap;
+}

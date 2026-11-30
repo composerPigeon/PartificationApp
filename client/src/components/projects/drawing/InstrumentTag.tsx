@@ -46,7 +46,7 @@ export function InstrumentTag({staff, scale}: InstrumentTagProps) {
                         }}
                         sx={{flex: 1, minWidth: 0, justifyContent: 'flex-start', px: 1.5, py: 0.75,
                             '&.Mui-focusVisible': {outline: '2px solid currentColor'}}}>
-                <Typography variant="body2" sx={{fontWeight: 600}} noWrap title={staff.instrument.title}>
+                <Typography component="span" variant="subtitle1" noWrap title={staff.instrument.title}>
                     {staff.instrument.title}
                 </Typography>
             </ButtonBase>

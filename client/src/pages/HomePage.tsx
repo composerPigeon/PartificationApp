@@ -15,19 +15,17 @@ function HomePage() {
                     pb: 'calc(128px + env(safe-area-inset-bottom, 0px))',
                     textAlign: 'center',
                 }}>
-                    <Typography component="h1" sx={{
+                    <Typography variant="h1" sx={{
                         color: 'secondary.main',
-                        fontWeight: 800,
                         fontSize: {xs: 'clamp(1.75rem, 7vw, 3rem)', sm: '4rem', md: '4.5rem'},
-                        letterSpacing: '-0.055em',
+                        letterSpacing: '-0.025em',
                         lineHeight: 1.1,
                     }}>
                         partification.app
                     </Typography>
                     <TitleDivider color="secondary"/>
                     <Box component="section" aria-labelledby="home-welcome">
-                        <Typography id="home-welcome" component="h2" sx={{
-                            fontWeight: 700,
+                        <Typography id="home-welcome" variant="h2" sx={{
                             fontSize: {xs: '1.5rem', sm: '2rem'},
                             letterSpacing: '-0.025em',
                             lineHeight: 1.3,

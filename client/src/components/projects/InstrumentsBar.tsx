@@ -64,7 +64,7 @@ export function InstrumentsBar() {
                                                        onChange={(_, checked) => toggle(instrument.id, checked)}/>}
                                     label={<Box component="span" sx={{display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, minWidth: 0, py: 1}}>
                                         <InstrumentBadge instrument={instrument} color="primary"/>
-                                        <Typography component="span" variant="body2" sx={{fontWeight: 700, overflowWrap: 'anywhere'}}>
+                                        <Typography component="span" variant="subtitle1" sx={{fontWeight: 700, overflowWrap: 'anywhere'}}>
                                             {instrument.title}
                                         </Typography>
                                     </Box>}

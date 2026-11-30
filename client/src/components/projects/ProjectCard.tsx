@@ -43,13 +43,13 @@ export default function ProjectCard({project, deleting, onDelete}: ProjectCardPr
                         {(scoreTitle || composer) && (
                             <Stack direction="row" sx={{gap: {xs: 1, sm: 2}}}>
                                 {scoreTitle && (
-                                    <Typography variant="body2" noWrap title={scoreTitle}
+                                    <Typography component="span" variant="subtitle1" noWrap title={scoreTitle}
                                                 sx={{flex: 3, minWidth: 0, fontWeight: 600}}>
                                         {scoreTitle}
                                     </Typography>
                                 )}
                                 {composer && (
-                                    <Typography variant="body2" noWrap title={composer} color="text.secondary"
+                                    <Typography component="span" variant="subtitle1" noWrap title={composer} color="text.secondary"
                                                 sx={{flex: 2, minWidth: 0}}>
                                         {composer}
                                     </Typography>

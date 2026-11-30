@@ -1,8 +1,10 @@
-import {PDFDocument, PageSizes, StandardFonts} from 'pdf-lib';
+import {PDFDocument, PageSizes} from 'pdf-lib';
 import type {PDFFont, PDFPage, PDFImage} from 'pdf-lib';
 import type {Project, Instrument, ExportContext} from '../../../domain';
 import type {StaffImage, IProjectManager} from '../../projects/ProjectManager.ts';
 import appIconUrl from '../../../../public/icons/app-icon.svg?url';
+import headingFontUrl from '../../../assets/Tuffy-Bold.ttf?url';
+import bodyFontUrl from '../../../assets/Tuffy.ttf?url';
 
 const PAGE_MARGIN = 40;
 const TITLE_SIZE = 28;
@@ -55,6 +57,18 @@ function titleLines(title: string, font: PDFFont, width: number, size = TITLE_SI
     return lines;
 }
 
+async function loadFont(url: string): Promise<ArrayBuffer> {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Unable to load the score fonts.');
+    return response.arrayBuffer();
+}
+
+function nameFont(context: PdfRenderContext, text: string): PDFFont {
+    const supported = context.font.getCharacterSet();
+    return Array.from(text.replace(/\s+/g, ' ').trim()).every(character => supported.includes(character.codePointAt(0)!))
+        ? context.font : context.labelFont;
+}
+
 export interface IExportPdfService {
     createPdf(project: Project, exportContext: ExportContext, onSpacingLimit?: (maximum: number) => void): Promise<Blob>;
 }
@@ -99,8 +113,14 @@ export class ExportPdfService implements IExportPdfService {
         document.setTitle(project.exportTitle);
         document.setAuthor(project.author);
         document.setSubject(project.subtitle);
-        const font = await document.embedFont(StandardFonts.TimesRomanBoldItalic);
-        const labelFont = await document.embedFont(StandardFonts.Helvetica);
+        const [fontkit, headingBytes, bodyBytes] = await Promise.all([
+            import('@pdf-lib/fontkit'), loadFont(headingFontUrl), loadFont(bodyFontUrl),
+        ]);
+        document.registerFontkit(fontkit.default);
+        const [font, labelFont] = await Promise.all([
+            document.embedFont(headingBytes, {subset: true}),
+            document.embedFont(bodyBytes, {subset: true}),
+        ]);
         const [pageWidth, pageHeight] = PageSizes.A4;
         const contentWidth = pageWidth - PAGE_MARGIN * 2;
         const contentHeight = pageHeight - PAGE_MARGIN * 2;
@@ -111,14 +131,16 @@ export class ExportPdfService implements IExportPdfService {
     }
 
     private drawHeading(context: PdfRenderContext, project: Project, instruments: readonly Instrument[]): void {
-        this.drawHeadingText(context, project.exportTitle, context.font, TITLE_SIZE, TITLE_LINE_HEIGHT);
+        this.drawHeadingText(context, project.exportTitle, nameFont(context, project.exportTitle), TITLE_SIZE, TITLE_LINE_HEIGHT);
         this.drawHeadingText(context, project.subtitle, context.labelFont, SUBTITLE_SIZE, SUBTITLE_LINE_HEIGHT);
         const columnWidth = (context.contentWidth - TITLE_SPACING) / 2;
-        const instrumentLines = instruments.length === 1
-            ? titleLines(instruments[0].title, context.labelFont, columnWidth, SUBTITLE_SIZE)
-            : [];
-        const authorLines = [project.author, project.authorDate].flatMap(text =>
-            titleLines(text, context.labelFont, columnWidth, SUBTITLE_SIZE));
+        const instrumentName = instruments.length === 1 ? instruments[0].title : '';
+        const instrumentFont = nameFont(context, instrumentName);
+        const instrumentLines = titleLines(instrumentName, instrumentFont, columnWidth, SUBTITLE_SIZE);
+        const authorLines = [
+            {text: project.author, font: nameFont(context, project.author)},
+            {text: project.authorDate, font: context.labelFont},
+        ].flatMap(({text, font}) => titleLines(text, font, columnWidth, SUBTITLE_SIZE).map(line => ({line, font})));
         for (let index = 0; index < Math.max(instrumentLines.length, authorLines.length); index++) {
             if (context.top - SUBTITLE_LINE_HEIGHT < PAGE_MARGIN) {
                 context.page = context.document.addPage(PageSizes.A4);
@@ -127,14 +149,14 @@ export class ExportPdfService implements IExportPdfService {
             const y = context.top - SUBTITLE_SIZE;
             if (instrumentLines[index]) {
                 context.page.drawText(instrumentLines[index], {
-                    font: context.labelFont, size: SUBTITLE_SIZE, x: PAGE_MARGIN, y,
+                    font: instrumentFont, size: SUBTITLE_SIZE, x: PAGE_MARGIN, y,
                 });
             }
             if (authorLines[index]) {
-                const line = authorLines[index];
+                const {line, font} = authorLines[index];
                 context.page.drawText(line, {
-                    font: context.labelFont, size: SUBTITLE_SIZE,
-                    x: context.pageWidth - PAGE_MARGIN - context.labelFont.widthOfTextAtSize(line, SUBTITLE_SIZE), y,
+                    font, size: SUBTITLE_SIZE,
+                    x: context.pageWidth - PAGE_MARGIN - font.widthOfTextAtSize(line, SUBTITLE_SIZE), y,
                 });
             }
             context.top -= SUBTITLE_LINE_HEIGHT;
