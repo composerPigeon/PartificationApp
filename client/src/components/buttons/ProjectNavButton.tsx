@@ -3,8 +3,8 @@ import type {MouseEvent} from 'react';
 import {NavButton} from './NavButton';
 import type {NavButtonProps} from './NavButton';
 
-interface ProjectNavButtonProps extends Pick<NavButtonProps, 'label' | 'icon'> {
-    to: '/$userId/$projectName' | '/$userId/$projectName/export' | '/$userId/$projectName/settings';
+interface ProjectNavButtonProps extends Pick<NavButtonProps, 'label' | 'icon' | 'hash'> {
+    to: '/$userId/$projectName' | '/$userId/$projectName/export' | '/$userId/$projectName/settings' | '/$userId/$projectName/help';
     onNavigate?: () => Promise<void>;
 }
 

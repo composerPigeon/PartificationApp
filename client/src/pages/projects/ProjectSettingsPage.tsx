@@ -13,7 +13,7 @@ export default function ProjectSettingsPage() {
 function SettingsForm() {
     const settings = useProjectSettings();
     return <FormPage title="Project settings" projectTitle={settings.projectTitle}
-                     sectionNavigation={<ProjectSectionNavigation/>}>
+                     sectionNavigation={<ProjectSectionNavigation helpSection="help-projects"/>}>
         <Form color="secondary" submitButtonText={settings.isSubmitting ? 'Saving…' : 'Save settings'}
               state={settings}>
             <Stack spacing={3}>

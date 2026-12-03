@@ -1,4 +1,5 @@
 import ProjectSettingsPage from './pages/projects/ProjectSettingsPage';
+import ProjectHelpPage from './pages/projects/ProjectHelpPage';
 import {Outlet, createRootRoute, createRoute, createRouter, redirect} from '@tanstack/react-router'
 import HomePage from './pages/HomePage'
 import HelpPage from './pages/HelpPage'
@@ -101,8 +102,14 @@ const projectSettingsRoute = createRoute({
     component: ProjectSettingsPage,
 });
 
+const projectHelpRoute = createRoute({
+    getParentRoute: () => projectRoute,
+    path: 'help',
+    component: ProjectHelpPage,
+})
+
 const routeTree = rootRoute.addChildren([homeRoute, helpRoute, loginRoute, signUpRoute, mapDirectoryRoute, profileRoute, projectsRoute, createProjectRoute,
-    quickCreateProjectRoute, projectRoute.addChildren([detailProjectRoute, exportRoute, projectSettingsRoute])])
+    quickCreateProjectRoute, projectRoute.addChildren([detailProjectRoute, exportRoute, projectSettingsRoute, projectHelpRoute])])
 
 export const router = createRouter({routeTree})
 

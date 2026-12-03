@@ -7,6 +7,7 @@ import {ButtonIcon, type ButtonIconProps} from './ButtonIcon';
 export interface NavButtonProps {
     to: LinkProps['to'];
     params?: LinkProps['params'];
+    hash?: LinkProps['hash'];
     label: string;
     icon: ButtonIconProps['name'];
     onClick?: MouseEventHandler<HTMLAnchorElement>;

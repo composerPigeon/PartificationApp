@@ -32,7 +32,7 @@ export function ProjectNavBar({title, navigation, sectionNavigation, previewInse
             </Box>
             <Box sx={{
                 gridArea: '1 / 1', justifySelf: 'end', minWidth: 0,
-                maxWidth: {xs: 'max(34px, 100% - 240px)', sm: 'calc(50% - 104px)'},
+                maxWidth: {xs: 'max(34px, 100% - 284px)', sm: 'calc(50% - 104px)'},
                 display: 'flex', alignItems: 'center', gap: 1,
             }}>
                 <Typography component="h1" variant="h6" noWrap title={title}
