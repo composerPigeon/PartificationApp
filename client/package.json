@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "deploy-test": "npm run build && npx --yes wrangler deploy",
     "lint": "eslint .",
     "preview": "vite preview",
     "predev": "node scripts/copy-pdf-assets.mjs",

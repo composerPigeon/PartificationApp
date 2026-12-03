@@ -1,0 +1,16 @@
+{
+    "name": "partification-test",
+    "account_id": "75b3752f41b97393c27feab7b62274b3",
+    "compatibility_date": "2026-12-03",
+    "assets": {
+        "directory": "./dist",
+        "not_found_handling": "single-page-application"
+    },
+    "observability": {
+        "logs": {
+            "enabled": true,
+            "invocation_logs": true,
+            "persist": true
+        }
+    }
+}
