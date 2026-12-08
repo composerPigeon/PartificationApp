@@ -66,8 +66,7 @@ export function ScorePageWorkSpace() {
                 <Box data-editing-mode={interactionMode.mode} sx={{
                     minWidth: 0,
                     gridColumn: 2,
-                    cursor: interactionMode.cursor,
-                    '& .konvajs-content, & canvas': {cursor: 'inherit'},
+                    '--app-cursor': interactionMode.cursor,
                 }}>
                     <Stage listening={!preview} ref={stageRef} width={page.width * scale} height={page.height * scale}
                    scaleX={scale} scaleY={scale} role="region"

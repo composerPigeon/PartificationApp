@@ -1,11 +1,15 @@
 import {Box, Checkbox, CircularProgress, Divider, IconButton, List, ListItem, ListItemButton, Paper, Slider, Switch, Tooltip, Typography} from '@mui/material';
-import {ButtonIcon} from '../buttons/ButtonIcon';
 import {useExport, useExportInteractionMode, useExportPreview, useInstrumentSelection} from '../../hooks/project/export';
 import {useProject} from '../../hooks/project';
 import {useState} from 'react';
 import {InstrumentBadge} from './InstrumentBadge';
 import {ExportSettingsItem} from './ExportSettingsItem';
 import {useExportDownloads} from '../../hooks/project/export/useExportDownloads';
+import {DeleteIcon} from '../icons/button/DeleteIcon'
+import {DownloadIcon} from '../icons/button/DownloadIcon'
+import {ExportIcon} from '../icons/button/ExportIcon'
+import {SelectAllIcon} from '../icons/button/SelectAllIcon'
+import {SettingsIcon} from '../icons/button/SettingsIcon'
 
 function SpacingSlider({label, value, maximum, onCommit}: {
     label: string;
@@ -64,7 +68,7 @@ export function ExportToolPopup() {
                    pl: {xs: '52px', sm: '72px'}, gap: 1.5,
                }}>
             <Box sx={{display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap'}}>
-                <ButtonIcon name={mode === 'settings' ? 'settings' : 'export'} fontSize="small" color="secondary"/>
+                {mode === 'settings' ? <SettingsIcon fontSize="small" color="secondary"/> : <ExportIcon fontSize="small" color="secondary"/>}
                 <Typography id="export-tool-popup-title" component="h2" variant="subtitle1"
                             sx={{fontWeight: 800, flex: 1}}>
                     {mode === 'settings' ? 'Settings' : 'Exports'}
@@ -74,7 +78,7 @@ export function ExportToolPopup() {
                         <Tooltip title="Select all">
                         <IconButton size="small" color="secondary" aria-label="Select all exports"
                                 onClick={() => setCheckedExports(new Set(project.exports.map(context => context.id)))}>
-                            <ButtonIcon name="select-all" fontSize="small"/>
+                            <SelectAllIcon fontSize="small"/>
                         </IconButton>
                         </Tooltip>
                         <Tooltip title={downloading ? 'Preparing downloads…' : 'Download selected exports'}>
@@ -83,7 +87,7 @@ export function ExportToolPopup() {
                                         disabled={!hasCheckedExports || downloading || deletingExport}
                                         onClick={() => { void download(checkedExports); }}>
                                 {downloading ? <CircularProgress size={18} color="inherit" aria-label="Preparing downloads"/>
-                                    : <ButtonIcon name="download" fontSize="small"/>}
+                                    : <DownloadIcon fontSize="small"/>}
                             </IconButton>
                         </span>
                         </Tooltip>
@@ -127,7 +131,7 @@ export function ExportToolPopup() {
                                                                   sx={{color: 'text.secondary', '&:hover': {color: 'error.main'}}}
                                                                   disabled={deletingExport || downloading}
                                                                   onClick={() => { void deleteExport(context.id); }}>
-                                                          <ButtonIcon name="delete" fontSize="small"/>
+                                                          <DeleteIcon fontSize="small"/>
                                                       </IconButton>
                                                   </span>
                                               </Tooltip>

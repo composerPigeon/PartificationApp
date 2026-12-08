@@ -1,5 +1,6 @@
 import {IconButton, Paper, Tooltip} from '@mui/material';
-import {ButtonIcon} from '../buttons/ButtonIcon';
+import {CancelIcon} from '../icons/button/CancelIcon'
+import {ConfirmIcon} from '../icons/button/ConfirmIcon'
 
 export function PreviewBar({label, onConfirm, onCancel}: {
     label: string;
@@ -12,12 +13,12 @@ export function PreviewBar({label, onConfirm, onCancel}: {
                       gap: 1, maxWidth: 'calc(100vw - 32px)'}}>
         <Tooltip title="Cancel preview">
             <IconButton aria-label="Cancel preview" onClick={onCancel}>
-                <ButtonIcon name="cancel"/>
+                <CancelIcon/>
             </IconButton>
         </Tooltip>
         <Tooltip title="Confirm preview">
             <IconButton aria-label="Confirm preview" color="secondary" onClick={onConfirm}>
-                <ButtonIcon name="confirm"/>
+                <ConfirmIcon/>
             </IconButton>
         </Tooltip>
     </Paper>;

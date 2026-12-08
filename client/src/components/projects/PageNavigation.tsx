@@ -1,7 +1,8 @@
 import {useExportPdf} from '../../hooks/project/export/pdf/useExportPdf';
 import {useWorkspacePaging} from '../../hooks/project/workspace';
-import {ButtonIcon} from '../buttons/ButtonIcon'
 import {Box, IconButton, Typography} from '@mui/material'
+import {NextPageIcon} from '../icons/button/NextPageIcon'
+import {PreviousPageIcon} from '../icons/button/PreviousPageIcon'
 
 export interface PageNavigationProps {
     color?: 'primary' | 'secondary'
@@ -41,7 +42,7 @@ function NavigationButtons({color = 'primary', pageIndex, pageCount, onPrevious,
         }}>
             <IconButton aria-label="Previous page" title="Previous page" disabled={pageCount === 0 || pageIndex <= 0}
                         onClick={onPrevious} size="small" sx={arrowButtonSx}>
-                <ButtonIcon name="previous-page" fontSize="small"/>
+                <PreviousPageIcon fontSize="small"/>
             </IconButton>
             <Typography component="span" role="status" aria-live="polite"
                         aria-label={`Page ${currentPage} of ${pageCount}`}
@@ -52,7 +53,7 @@ function NavigationButtons({color = 'primary', pageIndex, pageCount, onPrevious,
             </Typography>
             <IconButton aria-label="Next page" title="Next page" disabled={pageIndex >= pageCount - 1}
                         onClick={onNext} size="small" sx={arrowButtonSx}>
-                <ButtonIcon name="next-page" fontSize="small"/>
+                <NextPageIcon fontSize="small"/>
             </IconButton>
         </Box>
     )

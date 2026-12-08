@@ -1,10 +1,12 @@
 import {useId, useState} from 'react';
 import {
     alpha, Avatar, Box, Button, Divider, ListItemText, ListSubheader,
-    Menu, MenuItem, SvgIcon, Tooltip, Typography,
+    Menu, MenuItem, Tooltip, Typography,
 } from '@mui/material';
 import {Link, useNavigate} from '@tanstack/react-router';
 import {useAuthState} from '../hooks/auth';
+import {ExpandMoreIcon} from './icons/profile/ExpandMoreIcon';
+import {LoginIcon} from './icons/profile/LoginIcon';
 
 function initials(userName: string): string {
     const parts = userName.trim().split(/[\s._-]+/).filter(Boolean);
@@ -54,10 +56,8 @@ export default function ProfileMenu({readOnly = false}: {readOnly?: boolean}) {
                     })}>
                 {avatar}
                 <Box component="span" sx={{display: {xs: 'none', sm: 'inline'}, fontWeight: 700}}>Profile</Box>
-                <SvgIcon aria-hidden="true" sx={{display: {xs: 'none', sm: 'block'}, fontSize: 18,
-                    transform: open ? 'rotate(180deg)' : undefined, transition: 'transform 150ms'}}>
-                    <path d="m7 10 5 5 5-5z"/>
-                </SvgIcon>
+                <ExpandMoreIcon aria-hidden="true" sx={{display: {xs: 'none', sm: 'block'}, fontSize: 18,
+                    transform: open ? 'rotate(180deg)' : undefined, transition: 'transform 150ms'}}/>
             </Button>
             <Menu id={id} anchorEl={anchor} open={open} onClose={close}
                   anchorOrigin={{vertical: 'bottom', horizontal: 'right'}}
@@ -108,9 +108,7 @@ export default function ProfileMenu({readOnly = false}: {readOnly?: boolean}) {
                               },
                               '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
                           })}>
-                    <SvgIcon aria-hidden="true" sx={{fontSize: 21}}>
-                        <path d="M10 17l5-5-5-5v3H2v4h8v3zm9-14h-8v2h8v14h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/>
-                    </SvgIcon>
+                    <LoginIcon aria-hidden="true" sx={{fontSize: 21}}/>
                     Login
                 </MenuItem>
             </Menu>

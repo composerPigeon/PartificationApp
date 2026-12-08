@@ -1,8 +1,10 @@
 import {useState, type ReactNode} from 'react'
 import {Autocomplete, Box, IconButton, Popover, Stack, TextField, Tooltip} from '@mui/material'
 import type {Instrument} from '../../domain';
-import {ButtonIcon} from '../buttons/ButtonIcon';
 import {ContextFormHeading} from '../formComponents/ContextFormHeading.tsx'
+import {AddIcon} from '../icons/button/AddIcon'
+import {CancelIcon} from '../icons/button/CancelIcon'
+import {EditIcon} from '../icons/button/EditIcon'
 
 interface InstrumentFormProps {
     position: {top: number, left: number}
@@ -35,7 +37,7 @@ export function InstrumentForm({position, instruments, instrument, title = 'Edit
                         <Tooltip title="Cancel">
                             <IconButton type="button" aria-label="Cancel" onClick={() => onCancel()}
                                         sx={{position: 'absolute', top: 0, right: 0}}>
-                                <ButtonIcon name="cancel"/>
+                                <CancelIcon/>
                             </IconButton>
                         </Tooltip>
                     </Box>
@@ -54,12 +56,12 @@ export function InstrumentForm({position, instruments, instrument, title = 'Edit
                             <span><IconButton type={onEdit ? 'button' : 'submit'} color="primary" aria-label="Create instrument"
                                               disabled={!canSubmit}
                                               onClick={onEdit ? () => onCreate(instrumentName.trim(), shortcut.trim()) : undefined}>
-                                <ButtonIcon name="add"/>
+                                <AddIcon/>
                             </IconButton></span>
                         </Tooltip>}
                         {onEdit && <Tooltip title="Edit instrument">
                             <span><IconButton type="submit" color="primary" aria-label="Edit instrument" disabled={!canSubmit}>
-                                <ButtonIcon name="edit"/>
+                                <EditIcon/>
                             </IconButton></span>
                         </Tooltip>}
                     </Stack>

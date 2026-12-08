@@ -2,8 +2,8 @@ import {alpha, Box, CircularProgress, IconButton, Paper, Stack, Typography} from
 import {Link} from '@tanstack/react-router';
 import type {Project} from '../../domain';
 import {useAuthState} from '../../hooks/auth';
-import {ButtonIcon} from '../buttons/ButtonIcon';
 import {PagesBadge} from './PagesBadge';
+import {DeleteIcon} from '../icons/button/DeleteIcon'
 
 interface ProjectCardProps {
     project: Project;
@@ -63,7 +63,7 @@ export default function ProjectCard({project, deleting, onDelete}: ProjectCardPr
             <IconButton color="primary" aria-label={`Delete ${projectName}`} disabled={deleting}
                         onClick={() => onDelete(project)}>
                 {deleting ? <CircularProgress size={24} color="inherit"/> : (
-                    <ButtonIcon name="delete" aria-hidden="true"/>
+                    <DeleteIcon aria-hidden="true"/>
                 )}
             </IconButton>
         </Paper>

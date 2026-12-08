@@ -1,8 +1,9 @@
 import {useId, useState} from 'react'
 import {Box, IconButton, Popover, Tooltip} from '@mui/material'
 import {Link} from '@tanstack/react-router'
-import {ButtonIcon} from '../buttons/ButtonIcon'
 import {HelpCheatSheet} from '../help/HelpCheatSheet'
+import {HelpIcon} from '../icons/button/HelpIcon'
+import {NextPageIcon} from '../icons/button/NextPageIcon'
 
 export function ProjectHelpMenu({section}: {section: 'workspace' | 'export'}) {
     const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
@@ -22,7 +23,7 @@ export function ProjectHelpMenu({section}: {section: 'workspace' | 'export'}) {
                                 '&:hover': {bgcolor: 'action.hover'},
                                 '&:focus-visible': {outline: '2px solid', outlineColor: 'secondary.main', outlineOffset: 2},
                             }}>
-                    <ButtonIcon name="help" aria-hidden="true"/>
+                    <HelpIcon aria-hidden="true"/>
                 </IconButton>
             </Tooltip>
             <Popover anchorEl={anchor} open={open} onClose={close}
@@ -42,7 +43,7 @@ export function ProjectHelpMenu({section}: {section: 'workspace' | 'export'}) {
                                         bgcolor: 'secondary.main', color: 'secondary.contrastText', boxShadow: 1,
                                         '&:hover': {bgcolor: 'secondary.dark'},
                                     }}>
-                            <ButtonIcon name="next-page" aria-hidden="true"/>
+                            <NextPageIcon aria-hidden="true"/>
                         </IconButton>
                     </Tooltip>
                 </Box>

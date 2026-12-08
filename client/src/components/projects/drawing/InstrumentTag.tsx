@@ -1,8 +1,8 @@
 import {Box, ButtonBase, IconButton, Tooltip, Typography} from '@mui/material'
-import {ButtonIcon} from '../../buttons/ButtonIcon'
 import type {Staff} from '../../../domain';
 import {useInstrumentEditing, useStaffDragging, useStaffSelection} from '../../../hooks/project/workspace/scorePage';
 import {useDeleteStaff, usePermissions} from '../../../hooks/project/workspace';
+import {DeleteIcon} from '../../icons/button/DeleteIcon'
 
 interface InstrumentTagProps {
     staff: Staff
@@ -56,7 +56,7 @@ export function InstrumentTag({staff, scale}: InstrumentTagProps) {
                             onClick={() => {
                                 deleteStaff(staff.id)
                             }} sx={{color: 'inherit', mr: 0.5}}>
-                    <ButtonIcon name="delete" fontSize="small"/>
+                    <DeleteIcon fontSize="small"/>
                 </IconButton>
             </Tooltip>
         </Box>

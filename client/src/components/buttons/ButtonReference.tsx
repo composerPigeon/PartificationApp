@@ -1,14 +1,13 @@
-import {Box} from '@mui/material'
-import {AppIcon} from '../AppIcon'
-import {ButtonIcon, type ButtonIconProps} from './ButtonIcon'
+import {Box, type SvgIconProps} from '@mui/material'
+import type {ComponentType} from 'react'
 
 interface ButtonReferenceProps {
-    icon: ButtonIconProps['name'] | 'home'
+    icon: ComponentType<SvgIconProps>
     label: string
     color?: 'primary' | 'secondary'
 }
 
-export function ButtonReference({icon, label, color = 'primary'}: ButtonReferenceProps) {
+export function ButtonReference({icon: Icon, label, color = 'primary'}: ButtonReferenceProps) {
     return (
         <Box component="span" sx={{
             display: 'inline-flex', alignItems: 'center', gap: 0.5,
@@ -20,9 +19,7 @@ export function ButtonReference({icon, label, color = 'primary'}: ButtonReferenc
                 bgcolor: 'action.selected', color: `${color}.dark`,
                 border: '1px solid', borderColor: 'divider',
             }}>
-                {icon === 'home'
-                    ? <AppIcon color="inherit" sx={{fontSize: 18}}/>
-                    : <ButtonIcon name={icon} sx={{fontSize: 18}}/>}
+                <Icon color="inherit" sx={{fontSize: 18}}/>
             </Box>
             {label}
         </Box>

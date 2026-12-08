@@ -1,9 +1,9 @@
 import {useProjects} from '../../hooks/project';
-import {ButtonIcon} from '../../components/buttons/ButtonIcon'
 import {
     Alert, Box, Button, CircularProgress, Container,
     Paper, Stack, Typography,
 } from '@mui/material'
+import {AddIcon} from '../../components/icons/button/AddIcon'
 import NavPage from '../../components/NavPage'
 import {FloatButton} from '../../components/buttons/FloatButton'
 import ProjectCard from '../../components/projects/ProjectCard'
@@ -40,7 +40,7 @@ function ProjectsPage() {
                 </Stack>
             </Container>
             <FloatButton to="/project/create" icon aria-label="Create project">
-                <ButtonIcon name="add" aria-hidden="true"/>
+                <AddIcon aria-hidden="true"/>
             </FloatButton>
         </NavPage>
     )

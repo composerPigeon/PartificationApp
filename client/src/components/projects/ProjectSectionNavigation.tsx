@@ -4,6 +4,10 @@ import {ProjectHelpMenu} from './ProjectHelpMenu';
 import {useWorkspaceSave} from '../../hooks/project/workspace/useWorkspaceSave';
 import {useGoToExport} from '../../hooks/project/workspace/useGoToExport';
 import {useGoToWorkspace} from '../../hooks/project/export';
+import {ExportScoreIcon} from '../icons/button/ExportScoreIcon'
+import {HelpIcon} from '../icons/button/HelpIcon'
+import {SettingsIcon} from '../icons/button/SettingsIcon'
+import {WorkspaceIcon} from '../icons/button/WorkspaceIcon'
 
 export function WorkspaceSectionNavigation() {
     const onExport = useGoToExport();
@@ -28,11 +32,11 @@ export function ProjectSectionNavigation({helpSection, onWorkspace, onExport, on
     onSettings?(): Promise<void>;
 }) {
     return <>
-        <ProjectNavButton to="/$userId/$projectName" label="Workspace" icon="workspace" onNavigate={onWorkspace}/>
-        <ProjectNavButton to="/$userId/$projectName/export" label="Export" icon="export-score" onNavigate={onExport}/>
-        <ProjectNavButton to="/$userId/$projectName/settings" label="Project settings" icon="settings" onNavigate={onSettings}/>
+        <ProjectNavButton to="/$userId/$projectName" label="Workspace" icon={WorkspaceIcon} onNavigate={onWorkspace}/>
+        <ProjectNavButton to="/$userId/$projectName/export" label="Export" icon={ExportScoreIcon} onNavigate={onExport}/>
+        <ProjectNavButton to="/$userId/$projectName/settings" label="Project settings" icon={SettingsIcon} onNavigate={onSettings}/>
         {helpSection === 'help-workspace' || helpSection === 'help-export'
             ? <ProjectHelpMenu section={helpSection === 'help-workspace' ? 'workspace' : 'export'}/>
-            : <ProjectNavButton to="/$userId/$projectName/help" hash={helpSection} label="Help" icon="help"/>}
+            : <ProjectNavButton to="/$userId/$projectName/help" hash={helpSection} label="Help" icon={HelpIcon}/>}
     </>;
 }

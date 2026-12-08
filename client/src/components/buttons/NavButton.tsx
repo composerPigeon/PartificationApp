@@ -1,21 +1,20 @@
-import {styled, Tooltip} from '@mui/material';
+import {styled, Tooltip, type SvgIconProps} from '@mui/material';
 import {createLink} from '@tanstack/react-router';
 import type {LinkProps} from '@tanstack/react-router';
-import type {MouseEventHandler} from 'react';
-import {ButtonIcon, type ButtonIconProps} from './ButtonIcon';
+import type {ComponentType, MouseEventHandler} from 'react';
 
 export interface NavButtonProps {
     to: LinkProps['to'];
     params?: LinkProps['params'];
     hash?: LinkProps['hash'];
     label: string;
-    icon: ButtonIconProps['name'];
+    icon: ComponentType<SvgIconProps>;
     onClick?: MouseEventHandler<HTMLAnchorElement>;
 }
 
 const NavLink = createLink(styled('a')({}));
 
-export function NavButton({label, color, icon, ...linkProps}: NavButtonProps & {
+export function NavButton({label, color, icon: Icon, ...linkProps}: NavButtonProps & {
     color: 'primary' | 'secondary';
 }) {
     return (
@@ -33,7 +32,7 @@ export function NavButton({label, color, icon, ...linkProps}: NavButtonProps & {
                     '&:hover': {bgcolor: `${color}.dark`},
                 },
             }}>
-                <ButtonIcon name={icon} aria-hidden="true"/>
+                <Icon aria-hidden="true"/>
             </NavLink>
         </Tooltip>
     );

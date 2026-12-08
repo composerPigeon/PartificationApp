@@ -1,4 +1,5 @@
 import {ScorePage} from '../../../../../domain';
+import {scoreCursors} from '../../../../../assets/icons/mouse/scoreCursors';
 import type {ScorePageDomainState} from '../states/ScorePageDomainState';
 import {useRef, useState} from 'react';
 import type {KonvaEventObject, Node} from 'konva/lib/Node';
@@ -11,7 +12,7 @@ export function useInitInteractionMode(selection: StaffSelectionState, permissio
     const [mode, setMode] = useState<InteractionMode>('select');
     const [preview, setPreview] = useState<ScorePage | null>(null);
     const dragTargetRef = useRef<Node | null>(null);
-    const [hoverCursor, setHoverCursor] = useState<{mode: InteractionMode, value: string}>({mode: 'select', value: 'default'});
+    const [hoverCursor, setHoverCursor] = useState<{mode: InteractionMode, value: string}>({mode: 'select', value: scoreCursors.default});
 
     function modeFor(target: InteractionModeTarget | null, dragging = false): InteractionMode {
         if (dragging || target?.hasName('staff-divider') || target?.hasName('vertical-divider')) return 'edit-staff';
@@ -27,10 +28,13 @@ export function useInitInteractionMode(selection: StaffSelectionState, permissio
     }
 
     function cursorFor(target: InteractionModeTarget | null, dragging = false, activeMode = mode): string {
-        if (target?.hasName('vertical-divider')) return 'ew-resize';
-        if (target?.hasName('staff-divider')) return 'ns-resize';
-        if (target?.hasName('staff-body')) return dragging ? 'grabbing' : activeMode === 'select' ? 'pointer' : 'grab';
-        return 'default';
+        if (target?.hasName('vertical-divider')) return scoreCursors.resizeHorizontal;
+        if (target?.hasName('staff-divider')) return scoreCursors.resizeVertical;
+        if (target?.hasName('staff-body')) {
+            if (dragging) return scoreCursors.dragStaff;
+            return activeMode === 'select' ? scoreCursors.selectStaff : scoreCursors.moveStaff;
+        }
+        return scoreCursors.default;
     }
 
     function updatePointer(target: Node | null, dragging: boolean) {
@@ -65,9 +69,9 @@ export function useInitInteractionMode(selection: StaffSelectionState, permissio
             setMode(next);
         },
         get cursor() {
-            if (preview || !permissions.canFinishCreation) return 'default';
-            if (mode === 'add-staff') return 'crosshair';
-            return hoverCursor.mode === mode ? hoverCursor.value : 'default';
+            if (preview || !permissions.canFinishCreation) return scoreCursors.default;
+            if (mode === 'add-staff') return scoreCursors.addStaff;
+            return hoverCursor.mode === mode ? hoverCursor.value : scoreCursors.default;
         },
         onClick(event: KonvaEventObject<MouseEvent>) {
             if (preview || event.evt.button !== 0 || !permissions.canChangeTool || selection.hasSelection) return;

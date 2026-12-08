@@ -1,5 +1,11 @@
 import {alpha, Box, Stack, Typography} from '@mui/material'
 import {ButtonReference} from '../buttons/ButtonReference'
+import {ConfirmIcon} from '../icons/button/ConfirmIcon'
+import {DownloadIcon} from '../icons/button/DownloadIcon'
+import {ExportIcon} from '../icons/button/ExportIcon'
+import {ExportScoreIcon} from '../icons/button/ExportScoreIcon'
+import {SettingsIcon} from '../icons/button/SettingsIcon'
+import {WorkspaceIcon} from '../icons/button/WorkspaceIcon'
 
 export function HelpCheatSheet({headingId = 'help-cheat-sheet', section}: {
     headingId?: string
@@ -20,7 +26,7 @@ export function HelpCheatSheet({headingId = 'help-cheat-sheet', section}: {
                 {section !== 'export' && <Stack component="section" aria-labelledby={`${headingId}-workspace`} spacing={1}
                        sx={{bgcolor: 'background.paper', borderRadius: 1, p: 2}}>
                     <Typography id={`${headingId}-workspace`} component="h3" variant="h6">
-                        <ButtonReference icon="workspace" label="Workspace" color="secondary"/>
+                        <ButtonReference icon={WorkspaceIcon} label="Workspace" color="secondary"/>
                     </Typography>
                     <Stack component="ul" spacing={0.75} sx={{m: 0, pl: 2.5}}>
                         <Typography component="li"><strong>Add staff</strong> → Drag in empty space → Assign an instrument.</Typography>
@@ -32,20 +38,20 @@ export function HelpCheatSheet({headingId = 'help-cheat-sheet', section}: {
                 {section !== 'workspace' && <Stack component="section" aria-labelledby={`${headingId}-export`} spacing={1}
                        sx={{bgcolor: 'background.paper', borderRadius: 1, p: 2}}>
                     <Typography id={`${headingId}-export`} component="h3" variant="h6">
-                        <ButtonReference icon="export-score" label="Export" color="secondary"/> page
+                        <ButtonReference icon={ExportScoreIcon} label="Export" color="secondary"/> page
                     </Typography>
                     <Stack component="ul" spacing={0.75} sx={{m: 0, pl: 2.5}}>
                         <Typography component="li">
                             <strong>Create an export</strong> → Select instruments →
-                            {' '}<ButtonReference icon="confirm" label="Confirm preview" color="secondary"/>.
+                            {' '}<ButtonReference icon={ConfirmIcon} label="Confirm preview" color="secondary"/>.
                         </Typography>
                         <Typography component="li">
                             <strong>Edit an export</strong> → Select its instruments →
-                            {' '}<ButtonReference icon="settings" label="Settings" color="secondary"/> → Adjust spacing or shortcuts.
+                            {' '}<ButtonReference icon={SettingsIcon} label="Settings" color="secondary"/> → Adjust spacing or shortcuts.
                         </Typography>
                         <Typography component="li">
-                            <strong>Download parts</strong> → <ButtonReference icon="export" label="Exports" color="secondary"/> →
-                            Check exports → <ButtonReference icon="download" label="Download selected exports" color="secondary"/>.
+                            <strong>Download parts</strong> → <ButtonReference icon={ExportIcon} label="Exports" color="secondary"/> →
+                            Check exports → <ButtonReference icon={DownloadIcon} label="Download selected exports" color="secondary"/>.
                         </Typography>
                     </Stack>
                 </Stack>}

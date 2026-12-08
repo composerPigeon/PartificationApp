@@ -1,5 +1,6 @@
 import type {PropsWithChildren} from 'react'
 import {CssBaseline, ThemeProvider, createTheme} from '@mui/material'
+import {scoreCursors} from '../assets/icons/mouse/scoreCursors'
 import '../assets/fonts.css'
 
 const heading = {fontFamily: 'Tuffy, Arial, sans-serif', fontWeight: 700}
@@ -17,6 +18,15 @@ const theme = createTheme({
         background: {default: '#fcf8f7', paper: '#ffffff'},
     },
     shape: {borderRadius: 12},
+    components: {
+        MuiCssBaseline: {
+            styleOverrides: {
+                html: {'--app-cursor': scoreCursors.default},
+                // Use the same cursor on controls with their own browser or MUI cursor styles.
+                'html, body, body *': {cursor: 'var(--app-cursor) !important'},
+            },
+        },
+    },
 })
 
 export function PartificationAppTheme({children}: PropsWithChildren) {

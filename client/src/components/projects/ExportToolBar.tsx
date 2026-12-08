@@ -1,10 +1,14 @@
 /* eslint-disable react-hooks/immutability -- interactionMode.mode delegates to React state setters. */
-import {ButtonIcon} from '../buttons/ButtonIcon'
 import {Box, Divider, Paper} from '@mui/material'
 import {ToolButton} from '../buttons/ToolButton'
 import {ExportToolPopup} from './ExportToolPopup';
 import {ToolActionButton} from '../buttons/ToolActionButton';
 import {useBrowserPreview, useExportPreview, useExportInteractionMode} from '../../hooks/project/export';
+import {ExportIcon} from '../icons/button/ExportIcon'
+import {OpenInNewIcon} from '../icons/button/OpenInNewIcon'
+import {PreviewIcon} from '../icons/button/PreviewIcon'
+import {SelectIcon} from '../icons/button/SelectIcon'
+import {SettingsIcon} from '../icons/button/SettingsIcon'
 
 export function ExportToolBar() {
     const {generating} = useExportPreview();
@@ -23,23 +27,23 @@ export function ExportToolBar() {
                    }}>
                 <ToolButton label="Select" selected={interactionMode.isSelected('select')}
                             onSelect={() => {interactionMode.mode = 'select';}}
-                            icon={<ButtonIcon name="select"/>}/>
+                            icon={<SelectIcon/>}/>
                 <Box sx={{display: 'flex'}}>
                     <ToolButton label="Settings" selected={interactionMode.isSelected('settings')}
                                 onSelect={() => {interactionMode.mode = 'settings';}}
-                                icon={<ButtonIcon name="settings"/>}/>
+                                icon={<SettingsIcon/>}/>
                 </Box>
                 <Box sx={{display: 'flex'}}>
                     <ToolButton label="Exports" selected={interactionMode.isSelected('exports')}
                                 onSelect={() => {interactionMode.mode = 'exports';}}
-                                icon={<ButtonIcon name="export"/>}/>
+                                icon={<ExportIcon/>}/>
                 </Box>
                 <ToolButton label="Preview mode" selected={interactionMode.isSelected('preview')}
-                            onSelect={() => {}} icon={<ButtonIcon name="preview"/>}/>
+                            onSelect={() => {}} icon={<PreviewIcon/>}/>
                 <Divider sx={{width: '70%', borderColor: 'primary.main', borderBottomWidth: 2, my: 0.5}}/>
                 <ToolActionButton label={generating ? 'Generating preview…' : 'Browser preview'}
                                   disabled={!available || generating} onClick={open}
-                                  icon={<ButtonIcon name="open-in-new"/>}/>
+                                  icon={<OpenInNewIcon/>}/>
             </Paper>
         </Box>
     )

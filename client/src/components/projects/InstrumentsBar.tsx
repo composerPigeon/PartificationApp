@@ -3,8 +3,9 @@ import {useProject} from '../../hooks/project';
 import {useInstrumentSelection} from '../../hooks/project/export';
 import {InstrumentBadge} from './InstrumentBadge';
 import {InstrumentForm} from './InstrumentForm';
-import {ButtonIcon} from '../buttons/ButtonIcon';
 import {useInstrumentActions} from '../../hooks/project/export/useInstrumentActions';
+import {DeleteIcon} from '../icons/button/DeleteIcon'
+import {EditIcon} from '../icons/button/EditIcon'
 
 export function InstrumentsBar() {
     const {project} = useProject();
@@ -45,13 +46,13 @@ export function InstrumentsBar() {
                                                                         const bounds = event.currentTarget.getBoundingClientRect();
                                                                         actions.edit(instrument, {top: bounds.bottom, left: bounds.left});
                                                                     }}>
-                                                      <ButtonIcon name="edit" fontSize="small"/>
+                                                      <EditIcon fontSize="small"/>
                                                   </IconButton></span>
                                               </Tooltip>
                                               <Tooltip title="Delete instrument">
                                                   <span><IconButton size="small" color="primary" aria-label={`Delete ${instrument.title}`} disabled={actions.saving}
                                                                     onClick={() => { void actions.deleteInstrument(instrument); }}>
-                                                      <ButtonIcon name="delete" fontSize="small"/>
+                                                      <DeleteIcon fontSize="small"/>
                                                   </IconButton></span>
                                               </Tooltip>
                                           </Box>

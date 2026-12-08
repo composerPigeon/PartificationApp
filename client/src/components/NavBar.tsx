@@ -2,9 +2,10 @@ import {alpha, Box, useScrollTrigger} from '@mui/material';
 import type {SxProps, Theme} from '@mui/material';
 import {Link} from '@tanstack/react-router';
 import type {ReactNode} from 'react';
-import {AppIcon} from './AppIcon';
+import {AppIcon} from './icons/AppIcon';
 import {NavButtonGroup} from './buttons/NavButtonGroup';
 import {NavButton} from './buttons/NavButton';
+import {ProjectsIcon} from './icons/button/ProjectsIcon'
 
 interface NavBarProps {
     color: 'primary' | 'secondary';
@@ -38,7 +39,7 @@ export function NavBar({color, label, buttons, children, sx}: NavBarProps) {
                     <AppIcon color={color} sx={{width: 40, height: 40}}/>
                 </Link>
                 <NavButtonGroup label={label} color={color}>
-                    <NavButton to="/project" label="Projects" icon="projects" color={color}/>
+                    <NavButton to="/project" label="Projects" icon={ProjectsIcon} color={color}/>
                     {buttons}
                 </NavButtonGroup>
             </Box>
