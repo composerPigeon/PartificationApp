@@ -124,10 +124,10 @@ export function ScorePageWorkSpace() {
                 <InstrumentForm position={instrumentForm.position} instruments={project.instruments}
                                 instrument={'staffId' in instrumentForm ? instrumentForm.instrument : undefined}
                                 title={'staffId' in instrumentForm ? 'Edit Instrument' : 'Add Staff'}
-                                submitLabel={'staffId' in instrumentForm ? 'Save' : 'Create'}
                                 valid={permissions.canInteract}
                                 onCancel={instrumentEditing.cancelInstrument}
-                                onSubmit={instrumentEditing.submitInstrument}/>
+                                onCreate={instrumentEditing.createInstrument}
+                                onEdit={'staffId' in instrumentForm ? instrumentEditing.updateInstrument : undefined}/>
             )}
             {error && <Alert severity="error">Page {page.number} could not be displayed.</Alert>}
         </>

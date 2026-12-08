@@ -1,6 +1,7 @@
 import {useState, type ReactNode} from 'react'
-import {Autocomplete, Box, Button, Popover, Stack, TextField} from '@mui/material'
+import {Autocomplete, Box, IconButton, Popover, Stack, TextField, Tooltip} from '@mui/material'
 import type {Instrument} from '../../domain';
+import {ButtonIcon} from '../buttons/ButtonIcon';
 import {ContextFormHeading} from '../formComponents/ContextFormHeading.tsx'
 
 interface InstrumentFormProps {
@@ -8,45 +9,59 @@ interface InstrumentFormProps {
     instruments: Instrument[]
     instrument?: Instrument
     title?: string
-    submitLabel?: string
     valid?: boolean
     children?: ReactNode
     onCancel(): void
-    onSubmit?(instrumentName: string, shortcut: string): void
+    onCreate?(instrumentName: string, shortcut: string): void
+    onEdit?(instrumentName: string, shortcut: string): void
 }
 
-export function InstrumentForm({position, instruments, instrument, title = 'Edit Instrument', submitLabel = 'Save',
-    valid = true, children, onCancel, onSubmit}: InstrumentFormProps) {
+export function InstrumentForm({position, instruments, instrument, title = 'Edit Instrument',
+    valid = true, children, onCancel, onCreate, onEdit}: InstrumentFormProps) {
     const [instrumentName, setInstrumentName] = useState(instrument?.title ?? '')
     const [shortcut, setShortcut] = useState(instrument?.shortcut ?? '')
-    const existingInstrument = instruments.find(item => item.title.trim().toLowerCase() === instrumentName.trim().toLowerCase())
-    const existingShortcut = existingInstrument !== instrument ? existingInstrument?.shortcut.trim() ?? '' : ''
-    const selectedShortcut = existingShortcut || shortcut
-    const canSubmit = !!onSubmit && valid && !!instrumentName.trim() && !!selectedShortcut.trim()
+    const canSubmit = valid && !!instrumentName.trim() && !!shortcut.trim()
 
     return (
         <Popover open anchorReference="anchorPosition" anchorPosition={position} onClose={() => onCancel()}>
             <Box component="form" aria-label={title} sx={{p: 2, width: 280, maxWidth: 'calc(100vw - 32px)'}}
                  onSubmit={event => {
                      event.preventDefault()
-                     if (canSubmit) onSubmit?.(instrumentName.trim(), selectedShortcut.trim())
+                     if (canSubmit) (onEdit ?? onCreate)?.(instrumentName.trim(), shortcut.trim())
                  }}>
                 <Stack spacing={2}>
-                    <ContextFormHeading>{title}</ContextFormHeading>
+                    <Box sx={{position: 'relative', px: 5, minHeight: 40}}>
+                        <ContextFormHeading>{title}</ContextFormHeading>
+                        <Tooltip title="Cancel">
+                            <IconButton type="button" aria-label="Cancel" onClick={() => onCancel()}
+                                        sx={{position: 'absolute', top: 0, right: 0}}>
+                                <ButtonIcon name="cancel"/>
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
                     {children}
-                    <Autocomplete freeSolo options={instruments.map(item => item.title)}
+                    <Autocomplete freeSolo options={[...new Set(instruments.map(item => item.title))]}
                                   inputValue={instrumentName} value={instrumentName || null}
                                   onChange={(_, value) => setInstrumentName(value ?? '')}
                                   onInputChange={(_, value, reason) => {
                                       if (reason === 'input' || reason === 'clear') setInstrumentName(value)
                                   }}
                                   renderInput={params => <TextField {...params} label="Instrument name" size="small" required autoFocus={!children}/>}/>
-                    <TextField label="Shortcut" size="small" required value={selectedShortcut}
-                               disabled={!!existingShortcut}
+                    <TextField label="Shortcut" size="small" required value={shortcut}
                                onChange={event => setShortcut(event.target.value)}/>
                     <Stack direction="row" spacing={1} sx={{justifyContent: 'flex-end'}}>
-                        <Button type="button" onClick={() => onCancel()}>Cancel</Button>
-                        <Button type="submit" variant="contained" disabled={!canSubmit}>{submitLabel}</Button>
+                        {onCreate && <Tooltip title="Create instrument">
+                            <span><IconButton type={onEdit ? 'button' : 'submit'} color="primary" aria-label="Create instrument"
+                                              disabled={!canSubmit}
+                                              onClick={onEdit ? () => onCreate(instrumentName.trim(), shortcut.trim()) : undefined}>
+                                <ButtonIcon name="add"/>
+                            </IconButton></span>
+                        </Tooltip>}
+                        {onEdit && <Tooltip title="Edit instrument">
+                            <span><IconButton type="submit" color="primary" aria-label="Edit instrument" disabled={!canSubmit}>
+                                <ButtonIcon name="edit"/>
+                            </IconButton></span>
+                        </Tooltip>}
                     </Stack>
                 </Stack>
             </Box>

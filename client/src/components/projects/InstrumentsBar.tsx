@@ -82,7 +82,7 @@ export function InstrumentsBar() {
                                            position={actions.editing.position} instrument={actions.editing.instrument}
                                            instruments={project.instruments.filter(instrument => instrument === actions.editing?.instrument)}
                                            onCancel={actions.cancel}
-                                           onSubmit={(title, shortcut) => { void actions.submit(title, shortcut); }}/>}
+                                           onEdit={(title, shortcut) => { void actions.submit(title, shortcut); }}/>}
         </Box>
     )
 }

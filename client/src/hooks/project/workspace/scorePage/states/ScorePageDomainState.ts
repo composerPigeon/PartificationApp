@@ -19,6 +19,7 @@ export interface ScorePageDomainState {
     deleteStaff(id: number): boolean;
     moveStaff(id: number, y: number): boolean;
     changeStaffInstrument(id: number, instrument: Instrument): boolean;
+    updateStaffInstrument(id: number, title: string, shortcut: string): boolean;
     getStaffResizeBounds(divider: StaffDivider, y: number): StaffResizeBounds;
     moveStaffDivider(divider: StaffDivider, y: number): boolean;
     moveLeftDivider(x: number): boolean;

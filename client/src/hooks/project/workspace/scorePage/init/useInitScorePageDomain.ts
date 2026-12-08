@@ -82,6 +82,15 @@ export function useInitScorePageDomain(viewState: ViewState, projectState: Proje
             if (!unchanged) changed();
             return true;
         },
+        updateStaffInstrument(id: number, title: string, shortcut: string) {
+            const instrument = page.getStaff(id)?.instrument;
+            if (!instrument) return false;
+            if (instrument.title === title && instrument.shortcut === shortcut) return true;
+            instrument.title = title;
+            instrument.shortcut = shortcut;
+            changed();
+            return true;
+        },
         getStaffResizeBounds,
         moveStaffDivider(divider: StaffDivider, y: number) {
             const staff = page.getStaff(divider.staff.id);

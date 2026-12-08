@@ -75,14 +75,22 @@ export class Project implements ProjectScoreDetails {
     }
 
     public getInstrument(instrumentTitle: string): Instrument | undefined {
-        let id = Instrument.createId(instrumentTitle);
+        const id = Instrument.createId(instrumentTitle);
         return this._instruments.find(instrument => instrument.id === id);
     }
 
     public getOrCreateInstrument(instrumentTitle: string, shortcut: string): Instrument {
         const existing = this.getInstrument(instrumentTitle);
         if (existing) return existing;
+        return this.createInstrument(instrumentTitle, shortcut);
+    }
+
+    public createInstrument(instrumentTitle: string, shortcut: string): Instrument {
         const instrument = new Instrument(instrumentTitle, shortcut);
+        const baseId = instrument.id;
+        for (let suffix = 2; this._instruments.some(existing => existing.id === instrument.id); suffix++) {
+            instrument.id = `${baseId}-${suffix}`;
+        }
         this.addInstrument(instrument);
         return instrument;
     }
