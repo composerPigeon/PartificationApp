@@ -6,6 +6,7 @@ import {FileSystemEntryNames} from "../storage/fileSystem/storageHelpers.ts";
 import {browserStorage} from '../dataAccess';
 import {authService} from '../index';
 import {MusicorpusMetadata} from '../../domain/metadata';
+import type {ProjectMetadata} from '../../domain/metadata';
 import {type IConvertPdfPagesService, ConvertPdfPagesService} from "../pdf/import/ConvertPdfPagesService.ts";
 import type {ConvertedPdfPage} from '../pdf/import/ConvertPdfPagesService.ts';
 import {SubdivisionsMapper} from './SubdivisionsMapper.ts';
@@ -31,8 +32,8 @@ export interface IProjectManager {
     createProject(name: string, pdf: File, onProgress: (count: number, total: number) => void,
                   score: ProjectScoreDetails, allowLayoutModelTraining?: boolean): Promise<Project>;
     createDemoProject(onProgress: (count: number, total: number) => void): Promise<Project>;
-    loadProjects(): Promise<Project[]>;
-    loadProject(projectName: string): Promise<Project>;
+    loadProjects(): Promise<ProjectMetadata[]>;
+    loadProject(projectId: string): Promise<Project>;
     deleteProject(projectId: string): Promise<void>;
     saveProject(project: Project, pages: ScorePage[]): Promise<void>;
 
@@ -120,19 +121,15 @@ export class ProjectManager implements IProjectManager {
             await this.pagesConverter.convert(pdf, onProgress)
         );
 
-        const project = new Project(
-            projectId,
-            projectName,
-            projectId,
-            pageCount
-        );
-        project.title = score.title.trim();
-        project.subtitle = score.subtitle.trim();
-        project.author = score.author.trim();
-        project.authorDate = score.authorDate.trim();
-        project.genre = score.genre.trim();
+        const project = new Project(projectId, projectName, [], {
+            title: score.title.trim(),
+            subtitle: score.subtitle.trim(),
+            author: score.author.trim(),
+            authorDate: score.authorDate.trim(),
+            genre: score.genre.trim(),
+        });
         project.allowLayoutModelTraining = allowLayoutModelTraining;
-        await this.storage.saveProject(project);
+        await this.storage.saveProject(project, {pageCount});
         return project;
     }
 
@@ -153,15 +150,12 @@ export class ProjectManager implements IProjectManager {
         }, false);
     }
 
-    async loadProjects(): Promise<Project[]> {
+    async loadProjects(): Promise<ProjectMetadata[]> {
         return this.storage.loadProjects();
     }
 
-    async loadProject(projectName: string): Promise<Project> {
-        const projects = await this.loadProjects();
-        const project = projects.find(project => project.projectName === projectName);
-        if (!project) throw new Error('Project not found.');
-        return project;
+    async loadProject(projectId: string): Promise<Project> {
+        return this.storage.loadProject(projectId);
     }
 
     async saveProject(project: Project, pages: ScorePage[]): Promise<void> {

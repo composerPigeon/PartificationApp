@@ -1,19 +1,19 @@
 import {useEffect, useState} from 'react';
 import {useAuthState} from '../auth';
 import {projectManager} from '../../services';
-import type {Project} from '../../domain';
+import type {ProjectMetadata} from '../../domain/metadata';
 
 export function useProjects() {
     const {currentAccount} = useAuthState()
     const userId = currentAccount?.userId
-    const [projects, setProjects] = useState<Project[]>([])
+    const [projects, setProjects] = useState<ProjectMetadata[]>([])
     const [error, setError] = useState<string | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [attempt, setAttempt] = useState(0)
     const [deletingIds, setDeletingIds] = useState<string[]>([])
     const [deleteError, setDeleteError] = useState<string | null>(null)
 
-    async function deleteProject(project: Project) {
+    async function deleteProject(project: ProjectMetadata) {
         setDeleteError(null)
         setDeletingIds(ids => [...ids, project.id])
         try {

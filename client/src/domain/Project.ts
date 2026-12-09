@@ -1,57 +1,41 @@
-import {JsonProperty, Serializable} from "ts-jackson";
 import {Instrument} from "./Instrument.ts";
 import {ExportContext} from './ExportContext.ts';
 import {StaffSystem} from './StaffSystem.ts';
 import type {ProjectScoreDetails} from './ProjectScoreDetails.ts';
 
-@Serializable()
 export class Project implements ProjectScoreDetails {
-    @JsonProperty()
     id: string;
 
-    @JsonProperty({path: "project_name"})
     projectName: string;
 
-    @JsonProperty({path: "directory_name"})
-    directoryName: string;
+    title: string;
 
-    @JsonProperty({path: "page_count"})
-    pageCount: number;
+    subtitle: string;
 
-    @JsonProperty()
-    title: string = '';
+    author: string;
 
-    @JsonProperty()
-    subtitle: string = '';
+    authorDate: string;
 
-    @JsonProperty()
-    author: string = '';
+    genre: string;
 
-    @JsonProperty({path: 'author_date'})
-    authorDate: string = '';
-
-    @JsonProperty()
-    genre: string = '';
-
-    @JsonProperty({path: 'allow_layout_model_training'})
     allowLayoutModelTraining: boolean = false;
 
-    @JsonProperty({path: "instruments", type: Array, elementType: Instrument})
     private readonly _instruments: Instrument[];
 
-    @JsonProperty({path: 'exports', type: Array, elementType: ExportContext})
     exports: ExportContext[] = [];
 
-    @JsonProperty({type: Array, elementType: StaffSystem})
     systems: StaffSystem[] = [];
 
-    constructor(projectId: string = "", projectName: string = "", directoryName: string = "",
-                pageCount: number = 0, instruments: Instrument[] = []) {
+    constructor(projectId: string = "", projectName: string = "", instruments: Instrument[] = [],
+                score?: ProjectScoreDetails) {
         this.id = projectId;
         this.projectName = projectName;
-        this.directoryName = directoryName;
-        this.pageCount = pageCount;
         this._instruments = instruments;
+        this.title = score?.title ?? '';
+        this.subtitle = score?.subtitle ?? '';
+        this.author = score?.author ?? '';
+        this.authorDate = score?.authorDate ?? '';
+        this.genre = score?.genre ?? '';
     }
 
     get exportTitle(): string {

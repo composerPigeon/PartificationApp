@@ -32,7 +32,9 @@ export function useProjectSettings() {
             const {name, ...details} = values;
             await projectManager.updateProjectInfo(project, {...details, projectName: name});
             setSaved(true);
-            if (previousName !== project.projectName) await navigate({to: '/$userId/$projectName/settings', params: {userId, projectName: project.projectName}, replace: true});
+            if (previousName !== project.projectName) {
+                await navigate({to: '/$userId/$projectName/settings', params: {userId, projectName: project.projectName}, replace: true});
+            }
         }, 'Unable to save project settings.');
     }
     return {

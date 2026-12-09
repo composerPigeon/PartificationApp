@@ -1,5 +1,5 @@
 import {Account} from '../../domain';
-import {RootMetadata} from '../../domain/metadata';
+import type {RootMetadata} from '../../domain/metadata';
 import type {StorageService} from '../storage/StorageService';
 import {AuthorisationService} from './AuthorisationService';
 
@@ -11,8 +11,7 @@ export async function initializeAuthorisationService(storage: StorageService): P
         if (!(error instanceof Error) || !(error.cause instanceof DOMException)
             || error.cause.name !== 'NotFoundError') throw error;
         const guest = new Account(crypto.randomUUID(), 'Guest', false);
-        metadata = new RootMetadata(guest, []);
-        await storage.saveRootMetadata(metadata);
+        metadata = await storage.createRootMetadata(guest);
     }
 
     if (!metadata.guest?.userId || !Array.isArray(metadata.accounts)) {

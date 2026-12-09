@@ -1,14 +1,14 @@
 import {alpha, Box, CircularProgress, IconButton, Paper, Stack, Typography} from '@mui/material';
 import {Link} from '@tanstack/react-router';
-import type {Project} from '../../domain';
+import type {ProjectMetadata} from '../../domain/metadata';
 import {useAuthState} from '../../hooks/auth';
 import {PagesBadge} from './PagesBadge';
 import {DeleteIcon} from '../icons/button/DeleteIcon'
 
 interface ProjectCardProps {
-    project: Project;
+    project: ProjectMetadata;
     deleting: boolean;
-    onDelete: (project: Project) => void;
+    onDelete: (project: ProjectMetadata) => void;
 }
 
 export default function ProjectCard({project, deleting, onDelete}: ProjectCardProps) {

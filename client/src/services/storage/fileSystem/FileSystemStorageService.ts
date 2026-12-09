@@ -1,18 +1,28 @@
 import {authService} from '../../index.ts';
 import type {StorageService} from "../StorageService.ts";
-import {Project} from '../../../domain';
+import type {Account, Project} from '../../../domain';
 import {FileSystemEntryNames} from "./storageHelpers.ts";
-import {SubdivisionsMetadata, ScorePageMetadata, RootMetadata} from '../../../domain/metadata';
+import {SubdivisionsMetadata, ScorePageMetadata, RootMetadata, ProjectMetadata} from '../../../domain/metadata';
 import type {MusicorpusMetadata} from '../../../domain/metadata';
 import {deserialize, serialize} from "ts-jackson";
 import {StoredScorePage} from '../../projects/StoredScorePage.ts';
 import type {StoredStaffImage} from '../../projects/StoredStaffImage.ts';
+import type {MigrationProps, MigrationStep, MigrationSteps} from "../MigrationSteps.ts";
+import type {FSS_ProjectMigrationProps} from "./storageMigrations.ts";
+import {CURRENT_PROJECT_STORAGE_VERSION, CURRENT_ROOT_STORAGE_VERSION, Versions} from "../storageVersion.ts";
+import {StorageVersionMetadata} from "../../../domain/metadata/StorageVersionMetadata.ts";
 
 export class FileSystemStorageService implements StorageService {
     private readonly rootDir: FileSystemDirectoryHandle;
 
-    constructor(rootDir: FileSystemDirectoryHandle) {
+    private constructor(rootDir: FileSystemDirectoryHandle) {
         this.rootDir = rootDir;
+    }
+
+    static async open(rootDir: FileSystemDirectoryHandle): Promise<FileSystemStorageService> {
+        const storage = new FileSystemStorageService(rootDir);
+        await storage.migrateRoot();
+        return storage;
     }
 
     private async getUserDirectory(): Promise<FileSystemDirectoryHandle> {
@@ -79,6 +89,12 @@ export class FileSystemStorageService implements StorageService {
         await this.getProjectDirectory(projectId, true);
     }
 
+    async createRootMetadata(guest: Account): Promise<RootMetadata> {
+        const metadata = new RootMetadata(guest, [], CURRENT_ROOT_STORAGE_VERSION);
+        await this.saveRootMetadata(metadata);
+        return metadata;
+    }
+
     async saveRootMetadata(metadata: RootMetadata): Promise<void> {
         await this.writeJsonFile(this.rootDir, FileSystemEntryNames.rootMetadataFile, metadata);
     }
@@ -87,14 +103,26 @@ export class FileSystemStorageService implements StorageService {
         return this.readJsonFileAs(this.rootDir, FileSystemEntryNames.rootMetadataFile, RootMetadata);
     }
 
-    async saveProject(project: Project): Promise<void> {
+    private loadProjectMetadata(projectDirectory: FileSystemDirectoryHandle): Promise<ProjectMetadata> {
+        return this.readJsonFileAs(projectDirectory, FileSystemEntryNames.projectMetadataFile, ProjectMetadata);
+    }
+
+    async saveProject(project: Project, create?: {pageCount: number}): Promise<void> {
         const projectDir = await this.getProjectDirectory(project.id);
 
         try {
+            const metadata = create
+                ? new ProjectMetadata(CURRENT_PROJECT_STORAGE_VERSION)
+                : await this.loadProjectMetadata(projectDir);
+            if (create) {
+                metadata.directoryName = projectDir.name;
+                metadata.pageCount = create.pageCount;
+            }
+            metadata.updateFromProject(project);
             await this.writeJsonFile(
                 projectDir,
                 FileSystemEntryNames.projectMetadataFile,
-                project
+                metadata
             );
         } catch (error) {
             throw new Error(`Unable to save project ${project.id}.`, {cause: error});
@@ -165,19 +193,19 @@ export class FileSystemStorageService implements StorageService {
         return metadata;
     }
 
-    async loadProjects(): Promise<Project[]> {
+    async loadProjects(): Promise<ProjectMetadata[]> {
         const root = await this.getUserDirectory();
-        const projects: Project[] = [];
+        const projects: ProjectMetadata[] = [];
 
         for await (const [name, entry] of root) {
             if (entry.kind !== 'directory')
                 continue;
             const projectDir = await root.getDirectoryHandle(name);
             try {
-                let project = await this.readJsonFileAs(projectDir, FileSystemEntryNames.projectMetadataFile, Project);
-                projects.push(project);
+                const metadata = await this.loadProjectMetadata(projectDir);
+                projects.push(metadata);
             } catch (error) {
-                if (error instanceof DOMException && error.name === 'NotFoundError') continue;
+                if (error instanceof Error && error.cause instanceof DOMException && error.cause.name === 'NotFoundError') continue;
                 throw error;
             }
         }
@@ -185,6 +213,12 @@ export class FileSystemStorageService implements StorageService {
         return projects.sort(
             (a, b) => a.projectName.localeCompare(b.projectName, undefined, {sensitivity: 'base'})
         );
+    }
+
+    async loadProject(projectId: string): Promise<Project> {
+        const projectDirectory = await this.getProjectDirectory(projectId);
+        await this.migrateProjectDirectory(projectId, projectDirectory);
+        return (await this.loadProjectMetadata(projectDirectory)).toProject();
     }
 
     private getPageNumberFromDirectoryName(projectId: string, directoryName: string): number | null {
@@ -252,4 +286,69 @@ export class FileSystemStorageService implements StorageService {
         const userDir = await this.getUserDirectory();
         await userDir.removeEntry(projectId, {recursive: true});
     }
+
+    private async loadStorageVersion(directory: FileSystemDirectoryHandle, fileName: string): Promise<string> {
+        const metadata = await this.readJsonFileAs(directory, fileName, StorageVersionMetadata);
+        return metadata.storageVersion;
+    }
+
+    async migrateRoot() {
+        let currentVersion: string;
+        try {
+            currentVersion = await this.loadStorageVersion(this.rootDir, FileSystemEntryNames.rootMetadataFile);
+        } catch (error) {
+            if (error instanceof Error && error.cause instanceof DOMException && error.cause.name === 'NotFoundError') return;
+            throw error;
+        }
+        while (currentVersion !== CURRENT_ROOT_STORAGE_VERSION) {
+            let migration: MigrationStep<MigrationProps> = this.rootMigrations[currentVersion];
+            if (!migration)
+                throw new Error("Root migration was unsuccessful.");
+            await migration.update({});
+
+            await this.saveStorageVersion(this.rootDir, FileSystemEntryNames.rootMetadataFile, migration.to);
+            currentVersion = migration.to;
+        }
+    }
+
+    async migrateProject(projectId: string) {
+        const projectDir = await this.getProjectDirectory(projectId, false);
+        await this.migrateProjectDirectory(projectId, projectDir);
+    }
+
+    private async migrateProjectDirectory(projectId: string, projectDir: FileSystemDirectoryHandle): Promise<void> {
+        let currentVersion: string = await this.loadStorageVersion(projectDir, FileSystemEntryNames.projectMetadataFile)
+        while (currentVersion !== CURRENT_PROJECT_STORAGE_VERSION) {
+            let migration: MigrationStep<FSS_ProjectMigrationProps> = this.projectMigrations[currentVersion];
+            if (!migration)
+                throw new Error(`Cannot open project "${projectId}": unsupported storage version ${JSON.stringify(currentVersion)}.`);
+            await migration.update({projectId, projectDirectory: projectDir});
+
+            await this.saveStorageVersion(projectDir, FileSystemEntryNames.projectMetadataFile, migration.to);
+            currentVersion = migration.to;
+        }
+    }
+
+    private async saveStorageVersion(directory: FileSystemDirectoryHandle, fileName: string, version: string): Promise<void> {
+        const blob = await this.readFileAsBlob(directory, fileName);
+        const metadata = JSON.parse(await blob.text());
+        metadata.storage_version = version;
+        await this.writeFileAsBlob(directory, fileName, new Blob([JSON.stringify(metadata, null, 2)]));
+    }
+
+    //region root migrations
+    private rootMigrations: MigrationSteps<MigrationProps> = {
+        [Versions.Empty]: {to: Versions.Root_1_0, update: this.rootMig_to_1_0},
+    };
+
+    private async rootMig_to_1_0(_:MigrationProps): Promise<void> {}
+    //endregion
+
+    //region project workspace migrations
+    private projectMigrations: MigrationSteps<FSS_ProjectMigrationProps> = {
+        [Versions.Empty]: {to: Versions.Project_1_0, update: this.projectMig_to_1_0},
+    };
+
+    private async projectMig_to_1_0(_:FSS_ProjectMigrationProps): Promise<void> {}
+    //endregion
 }

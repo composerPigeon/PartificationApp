@@ -19,7 +19,11 @@ export function useProjectLoading() {
         // eslint-disable-next-line react-hooks/immutability -- The accessor delegates to React's state setter.
         state.error = null;
         try {
-            const project = await projectManager.loadProject(projectName);
+            const projects = await projectManager.loadProjects();
+            if (controller.signal.aborted) return;
+            const card = projects.find(project => project.projectName === projectName);
+            if (!card) throw new Error('Project not found.');
+            const project = await projectManager.loadProject(card.id);
             if (controller.signal.aborted) return;
             const pages = await projectManager.loadPages(project);
             if (!controller.signal.aborted) {
